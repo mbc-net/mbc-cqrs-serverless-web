@@ -400,6 +400,7 @@ export default function SettingsForm({
                 editedSystemId={editedData?.systemId}
                 isEdit={isEdit}
                 disabled={readOnly && isEdit}
+                className="md:col-span-2"
               />
 
               <FormField

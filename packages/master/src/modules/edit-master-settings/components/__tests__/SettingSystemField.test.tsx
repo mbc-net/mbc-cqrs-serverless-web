@@ -1,5 +1,5 @@
 import React from 'react'
-import { render, screen } from '@testing-library/react'
+import { fireEvent, render, screen } from '@testing-library/react'
 import { useForm } from 'react-hook-form'
 import { Form } from '../../../../components/ui/form'
 import SettingSystemField from '../SettingSystemField'
@@ -31,7 +31,11 @@ jest.mock('../../../../components/ui/select', () => ({
 const a = { id: 'a', label: 'System A' }
 const b = { id: 'b', label: 'System B' }
 
-function Host(props: { isEdit: boolean; editedSystemId?: string }) {
+function Host(props: {
+  isEdit: boolean
+  editedSystemId?: string
+  className?: string
+}) {
   const form = useForm({ defaultValues: { systemId: '' } })
   return (
     <Form {...form}>
@@ -93,5 +97,35 @@ describe('SettingSystemField', () => {
     expect(screen.getByTestId('setting-system-readonly').textContent).toBe(
       'shared'
     )
+  })
+
+  it('selects the only option again when the value is cleared after mount', () => {
+    mockUse.mockReturnValue({
+      enabled: true,
+      systems: [a, b],
+      writableSystems: [a],
+    })
+    render(<Host isEdit={false} />)
+    // Radix Select emits an empty value when it remounts with a value set
+    fireEvent.change(screen.getByTestId('sel'), { target: { value: '' } })
+    expect(screen.getByTestId('val').textContent).toBe('a')
+  })
+
+  it('puts className on the field root, create and edit', () => {
+    mockUse.mockReturnValue({
+      enabled: true,
+      systems: [a, b],
+      writableSystems: [a],
+    })
+    const { rerender } = render(
+      <Host isEdit={false} className="md:col-span-2" />
+    )
+    expect(
+      screen.getByText('システム').closest('.md\\:col-span-2')
+    ).toBeTruthy()
+    rerender(<Host isEdit editedSystemId="a" className="md:col-span-2" />)
+    expect(
+      screen.getByTestId('setting-system-readonly').closest('.md\\:col-span-2')
+    ).toBeTruthy()
   })
 })
