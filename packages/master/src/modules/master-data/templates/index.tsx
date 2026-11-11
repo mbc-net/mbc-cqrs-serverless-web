@@ -50,6 +50,13 @@ import { Paginate } from '../../../types/common'
 import { SearchPropsMasterData } from '../../../types/master-data'
 import { PaginateProps } from '../../../types/pagination'
 import AddJsonData from '../components/ActionBar/AddJsonData'
+import { SystemFilter } from '../../../components/SystemFilter'
+import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
+import {
+  getSettingCode,
+  SHARED_SYSTEM_ID,
+  systemSearchParam,
+} from '../../../lib/access/masterAccess'
 import type { MapResult } from '../../../types/bulk-json-mapper'
 import '../../../components/JsonEditor'
 import { toast } from 'src/components/ui/use-toast'
@@ -74,6 +81,7 @@ export default function MasterData({
   const urlProvider = useUrlProvider()
   const router = useRouter()
   const httpClient = useHttpClient()
+  const { enabled, systems, canWrite } = useMasterAccess()
 
   /**
    * 検索条件の定義
@@ -84,6 +92,7 @@ export default function MasterData({
     isDeleted: parseAsBoolean.withDefault(false),
     typeCode: parseAsString.withDefault(''),
     typeCodeId: parseAsString.withDefault(''),
+    systemId: parseAsString.withDefault(''),
   }
 
   const [currentSetting, setCurrentSetting] = useState<SettingDataEntity>()
@@ -102,6 +111,7 @@ export default function MasterData({
         code: '',
         keyword: '',
         isDeleted: false,
+        systemId: '',
       },
     })
   const { navigate } = useNavigation()
@@ -111,8 +121,9 @@ export default function MasterData({
    * @returns
    */
   const getData = async (data: SearchPropsMasterData) => {
+    const { systemId, ...rest } = data
     const props: PaginateProps = {
-      ...data,
+      ...rest,
       page: data?.page || 1,
       count: data?.count || countDefault,
       pageSize: data?.count || countDefault,
@@ -121,6 +132,9 @@ export default function MasterData({
       await httpClient.get<MasterRdsListEntity>(API_URLS.DATA.GET_ALL, {
         params: {
           ...props,
+          ...(systemSearchParam(systemId) && {
+            systemId: systemSearchParam(systemId),
+          }),
           settingCode: data.typeCode.split('#').at(-1),
           orderBys: data.ordering ? [data.ordering] : undefined,
         },
@@ -192,6 +206,7 @@ export default function MasterData({
       code: '',
       keyword: '',
       isDeleted: false,
+      systemId: '',
     }
     reset(clearedValues)
     onSubmitSearch(clearedValues)
@@ -287,6 +302,23 @@ export default function MasterData({
           }
         }) || []
 
+    const systemColumns: ColumnDef<MasterRdsEntity>[] = enabled
+      ? [
+          {
+            accessorKey: 'systemId',
+            header: () => <div className="px-4 font-bold">システム</div>,
+            cell: ({ row }) => {
+              const id = row.original.systemId || SHARED_SYSTEM_ID
+              return (
+                <div className="px-4">
+                  {systems.find((s) => s.id === id)?.label ?? id}
+                </div>
+              )
+            },
+          },
+        ]
+      : []
+
     // If 'code' is not in the dynamic fields, prepend default columns
     if (!isExistCodeInFields) {
       const defaultColumns: ColumnDef<MasterRdsEntity>[] = [
@@ -321,11 +353,18 @@ export default function MasterData({
           ),
         },
       ]
-      return [...defaultColumns, ...dynamicColumns]
+      return [...defaultColumns, ...dynamicColumns, ...systemColumns]
     }
 
-    return dynamicColumns
-  }, [searchProps, currentSetting, isExistCodeInFields, tenantCode])
+    return [...dynamicColumns, ...systemColumns]
+  }, [
+    searchProps,
+    currentSetting,
+    isExistCodeInFields,
+    tenantCode,
+    enabled,
+    systems,
+  ])
 
   useEffect(() => {
     const fetchData = async () => {
@@ -367,6 +406,11 @@ export default function MasterData({
   }
 
   if (!currentSetting) return <LoadingOverlay isLoading />
+
+  const canCreate = canWrite(
+    currentSetting.systemId,
+    getSettingCode(currentSetting.sk)
+  )
 
   return (
     <>
@@ -476,6 +520,11 @@ export default function MasterData({
                           <div className="lg:text-md flex h-10 items-center text-sm font-semibold">
                             削除済み含む
                           </div>
+                          {enabled && (
+                            <div className="lg:text-md flex h-10 items-center text-sm font-semibold">
+                              システム
+                            </div>
+                          )}
                         </div>
                         <div className="flex flex-1 flex-col gap-4">
                           <FormField
@@ -515,6 +564,18 @@ export default function MasterData({
                               </FormItem>
                             )}
                           />
+                          <FormField
+                            control={control}
+                            name="systemId"
+                            render={({ field }) => (
+                              <FormItem>
+                                <SystemFilter
+                                  value={field.value}
+                                  onChange={field.onChange}
+                                />
+                              </FormItem>
+                            )}
+                          />
                         </div>
                       </div>
                     </div>
@@ -547,28 +608,32 @@ export default function MasterData({
             <AccordionContent className="flex flex-col justify-center">
               <>
                 <div className="my-3 flex justify-end gap-4 px-3">
-                  <AddJsonData
-                    tenantCode={tenantCode}
-                    inputSampleJson={inputSampleJson}
-                    mapRawItem={mapRawItem}
-                    onSave={async () => {
-                      // Refresh data after all items are successfully created
-                      await initSearch()
-                    }}
-                  />
-                  <Button
-                    onClick={() =>
-                      router.push(
-                        `${
-                          urlProvider.ADD_DATA_PAGE_URL
-                        }?typeCode=${encodeURIComponent(
-                          searchProps.typeCode
-                        )}&typeCodeId=${encodeURIComponent(currentSetting.id)}`
-                      )
-                    }
-                  >
-                    新規登録
-                  </Button>
+                  {canCreate && (
+                    <>
+                      <AddJsonData
+                        tenantCode={tenantCode}
+                        inputSampleJson={inputSampleJson}
+                        mapRawItem={mapRawItem}
+                        onSave={async () => {
+                          // Refresh data after all items are successfully created
+                          await initSearch()
+                        }}
+                      />
+                      <Button
+                        onClick={() =>
+                          router.push(
+                            `${
+                              urlProvider.ADD_DATA_PAGE_URL
+                            }?typeCode=${encodeURIComponent(
+                              searchProps.typeCode
+                            )}&typeCodeId=${encodeURIComponent(currentSetting.id)}`
+                          )
+                        }
+                      >
+                        新規登録
+                      </Button>
+                    </>
+                  )}
                 </div>
                 {/* <Pagination
                   className="px-3"

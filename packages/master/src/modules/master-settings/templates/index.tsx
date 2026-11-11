@@ -37,6 +37,12 @@ import { MasterRdsListEntity } from '../../../types/MasterRdsListEntity'
 import { PaginateProps } from '../../../types/pagination'
 import { DataTableColumnHeader } from '../../../components/table/data-table-column-header'
 import AddJsonData from '../components/AddJsonData'
+import { SystemFilter } from '../../../components/SystemFilter'
+import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
+import {
+  SHARED_SYSTEM_ID,
+  systemSearchParam,
+} from '../../../lib/access/masterAccess'
 import type { MapResult } from '../../../types/bulk-json-mapper'
 import '../../../components/JsonEditor'
 
@@ -83,6 +89,7 @@ export default function MasterSetting({
   const urlProvider = useUrlProvider()
 
   const httpClient = useHttpClient()
+  const { loading, enabled, systems, writableSystems } = useMasterAccess()
 
   const { loadingStore, control, handleSubmit, reset } =
     useLoadingForm<SearchPropsMasterSetting>({
@@ -90,6 +97,7 @@ export default function MasterSetting({
         code: '',
         name: '',
         keyword: '',
+        systemId: '',
       },
     })
   const { navigate } = useNavigation()
@@ -101,13 +109,15 @@ export default function MasterSetting({
       name: parseAsString.withDefault(''),
       keyword: parseAsString.withDefault(''),
       ordering: parseAsString.withDefault(''),
+      systemId: parseAsString.withDefault(''),
     }
 
   const getData = async (
     data: SearchPropsMasterSetting
   ): Promise<Paginate<MasterRdsEntity>> => {
+    const { systemId, ...rest } = data
     const props: PaginateProps = {
-      ...data,
+      ...rest,
       page: data?.page || 1,
       count: data?.count || countDefault,
       pageSize: data?.count || countDefault,
@@ -116,6 +126,9 @@ export default function MasterSetting({
       await httpClient.get<MasterRdsListEntity>(API_URLS.SETTING.GET_ALL, {
         params: {
           ...props,
+          ...(systemSearchParam(systemId) && {
+            systemId: systemSearchParam(systemId),
+          }),
           orderBys: data.ordering ? [data.ordering] : undefined,
         },
       })
@@ -217,9 +230,32 @@ export default function MasterSetting({
           <div className="px-4">{row.original.attributes['description']}</div>
         ),
       },
+      ...(enabled
+        ? [
+            {
+              accessorKey: 'systemId',
+              meta: { size: '15%' },
+              header: () => (
+                <div className="flex w-full items-center justify-between px-4 font-bold">
+                  システム
+                </div>
+              ),
+              cell: ({ row }) => {
+                const id = row.original.systemId || SHARED_SYSTEM_ID
+                return (
+                  <div className="px-4">
+                    {systems.find((s) => s.id === id)?.label ?? id}
+                  </div>
+                )
+              },
+            } as ColumnDef<MasterRdsEntity>,
+          ]
+        : []),
     ],
-    [tenantCode]
+    [tenantCode, enabled, systems]
   )
+
+  const canCreate = !loading && (!enabled || writableSystems.length > 0)
 
   const onClickCreate = () => {
     navigate(urlProvider.ADD_SETTINGS_PAGE_URL)
@@ -234,6 +270,7 @@ export default function MasterSetting({
       code: '',
       name: '',
       keyword: '',
+      systemId: '',
     }
     reset(clearedValues)
     onSubmitSearch(clearedValues)
@@ -277,6 +314,11 @@ export default function MasterSetting({
                     <div className="lg:text-md flex h-10 items-center text-sm font-semibold">
                       説明
                     </div>
+                    {enabled && (
+                      <div className="lg:text-md flex h-10 items-center text-sm font-semibold">
+                        システム
+                      </div>
+                    )}
                   </div>
                   <div className="flex flex-1 flex-col gap-4">
                     <FormField
@@ -312,6 +354,18 @@ export default function MasterSetting({
                         </FormItem>
                       )}
                     />
+                    <FormField
+                      control={control}
+                      name="systemId"
+                      render={({ field }) => (
+                        <FormItem>
+                          <SystemFilter
+                            value={field.value}
+                            onChange={field.onChange}
+                          />
+                        </FormItem>
+                      )}
+                    />
                   </div>
                 </div>
               </div>
@@ -330,20 +384,22 @@ export default function MasterSetting({
         </div>
       </div>
 
-      <div className="mx-3 mb-2 flex justify-end gap-2 pt-3">
-        <AddJsonData
-          tenantCode={tenantCode}
-          inputSampleJson={inputSampleJson}
-          mapRawItem={mapRawItem}
-          onSave={async () => {
-            // Refresh data after all items are successfully created
-            await initSearch()
-          }}
-        />
-        <CommonButton variant="primary" onClick={onClickCreate}>
-          新規作成
-        </CommonButton>
-      </div>
+      {canCreate && (
+        <div className="mx-3 mb-2 flex justify-end gap-2 pt-3">
+          <AddJsonData
+            tenantCode={tenantCode}
+            inputSampleJson={inputSampleJson}
+            mapRawItem={mapRawItem}
+            onSave={async () => {
+              // Refresh data after all items are successfully created
+              await initSearch()
+            }}
+          />
+          <CommonButton variant="primary" onClick={onClickCreate}>
+            新規作成
+          </CommonButton>
+        </div>
+      )}
 
       <div className="mt-4">
         <DataTable
