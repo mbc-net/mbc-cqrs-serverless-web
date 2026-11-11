@@ -58,90 +58,135 @@ When integrating this library into your own Next.js App Router project, follow t
 
 1. **Install the package:**
 
-    ```bash
-    npm install @mbc-cqrs-serverless/master-web
-    ```
+   ```bash
+   npm install @mbc-cqrs-serverless/master-web
+   ```
 
 2. **Create a layout file** (`app/admin/[tenant]/master/layout.tsx`):
 
-    ```tsx
-    'use client'
+   ```tsx
+   'use client'
 
-    import { useMemo } from 'react'
-    import dynamic from 'next/dynamic'
-    import { useParams } from 'next/navigation'
-    import axios from 'axios'
-    import { fetchAuthSession } from 'aws-amplify/auth'
-    import type { IUrlProvider } from '@mbc-cqrs-serverless/master-web/UrlProvider'
+   import { useMemo } from 'react'
+   import dynamic from 'next/dynamic'
+   import { useParams } from 'next/navigation'
+   import axios from 'axios'
+   import { fetchAuthSession } from 'aws-amplify/auth'
+   import type { IUrlProvider } from '@mbc-cqrs-serverless/master-web/UrlProvider'
 
-    const AppProviders = dynamic(
-      () => import('@mbc-cqrs-serverless/master-web/AppProviders').then((mod) => mod.AppProviders),
-      { ssr: false }
-    )
+   const AppProviders = dynamic(
+     () =>
+       import('@mbc-cqrs-serverless/master-web/AppProviders').then(
+         (mod) => mod.AppProviders
+       ),
+     { ssr: false }
+   )
 
-    // Implement IUrlProvider for your application's routing
-    class MasterUrlProvider implements IUrlProvider {
-      // ... (define all required URL properties)
-    }
+   // Implement IUrlProvider for your application's routing
+   class MasterUrlProvider implements IUrlProvider {
+     // ... (define all required URL properties)
+   }
 
-    export default function MasterLayout({ children }: { children: React.ReactNode }) {
-      const params = useParams<{ tenant: string }>()
-      const tenantCode = params?.tenant || 'common'
+   export default function MasterLayout({
+     children,
+   }: {
+     children: React.ReactNode
+   }) {
+     const params = useParams<{ tenant: string }>()
+     const tenantCode = params?.tenant || 'common'
 
-      const urlProvider = useMemo(() => new MasterUrlProvider(tenantCode), [tenantCode])
+     const urlProvider = useMemo(
+       () => new MasterUrlProvider(tenantCode),
+       [tenantCode]
+     )
 
-      const httpClient = useMemo(() => {
-        const instance = axios.create({
-          baseURL: `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api`,
-          headers: { 'Content-Type': 'application/json', 'x-tenant-code': tenantCode },
-        })
+     const httpClient = useMemo(() => {
+       const instance = axios.create({
+         baseURL: `${process.env.NEXT_PUBLIC_API_ENDPOINT}/api`,
+         headers: {
+           'Content-Type': 'application/json',
+           'x-tenant-code': tenantCode,
+         },
+       })
 
-        // Add interceptor for automatic auth token injection
-        instance.interceptors.request.use(async (config) => {
-          try {
-            const session = await fetchAuthSession()
-            const token = session.tokens?.idToken?.toString()
-            if (token) config.headers.Authorization = `Bearer ${token}`
-          } catch {}
-          return config
-        })
+       // Add interceptor for automatic auth token injection
+       instance.interceptors.request.use(async (config) => {
+         try {
+           const session = await fetchAuthSession()
+           const token = session.tokens?.idToken?.toString()
+           if (token) config.headers.Authorization = `Bearer ${token}`
+         } catch {}
+         return config
+       })
 
-        return instance
-      }, [tenantCode])
+       return instance
+     }, [tenantCode])
 
-      const user = useMemo(() => ({ tenantCode, tenantRole: 'admin' }), [tenantCode])
+     const user = useMemo(
+       () => ({ tenantCode, tenantRole: 'admin' }),
+       [tenantCode]
+     )
 
-      return (
-        <AppProviders user={user} urlProvider={urlProvider} httpClient={httpClient}>
-          {children}
-        </AppProviders>
-      )
-    }
-    ```
+     return (
+       <AppProviders
+         user={user}
+         urlProvider={urlProvider}
+         httpClient={httpClient}
+       >
+         {children}
+       </AppProviders>
+     )
+   }
+   ```
 
 3. **Create page files** with dynamic imports:
 
-    ```tsx
-    // app/admin/[tenant]/master/master-setting/page.tsx
-    'use client'
+   ```tsx
+   // app/admin/[tenant]/master/master-setting/page.tsx
+   'use client'
 
-    import dynamic from 'next/dynamic'
-    import MsLayout from '@mbc-cqrs-serverless/master-web/MsLayout'
-    import '@mbc-cqrs-serverless/master-web/styles.css'
+   import dynamic from 'next/dynamic'
+   import MsLayout from '@mbc-cqrs-serverless/master-web/MsLayout'
+   import '@mbc-cqrs-serverless/master-web/styles.css'
 
-    const MasterSetting = dynamic(
-      () => import('@mbc-cqrs-serverless/master-web/MasterSetting').then((mod) => mod.default),
-      { ssr: false }
-    )
+   const MasterSetting = dynamic(
+     () =>
+       import('@mbc-cqrs-serverless/master-web/MasterSetting').then(
+         (mod) => mod.default
+       ),
+     { ssr: false }
+   )
 
-    export default function MasterSettingPage() {
-      return (
-        <MsLayout useLoading>
-          <MasterSetting />
-        </MsLayout>
-      )
-    }
-    ```
+   export default function MasterSettingPage() {
+     return (
+       <MsLayout useLoading>
+         <MasterSetting />
+       </MsLayout>
+     )
+   }
+   ```
+
+### Per-system master access (optional)
+
+Pass `systems` to `AppProviders` to opt in to per-system access control:
+
+```tsx
+<AppProviders
+  user={user}
+  urlProvider={urlProvider}
+  httpClient={httpClient}
+  systems={[
+    { id: 'shared', label: 'Shared' },
+    { id: 'sales', label: 'Sales' },
+  ]}
+>
+```
+
+- Passing `systems` is the opt-in. Include `{ id: 'shared', ... }` if shared data should be offered. Without it, the package makes no request to `GET /master-access`, shows no new UI and sends no `systemId`.
+- The package calls `GET /master-access` (same API base as `/master-setting/list`). It expects `{ enabled, grants: [{ systemId, settingCode, read, write }] }`. A 404 or any failure is treated as "not enabled".
+- When enabled, setting and data lists get a system filter and column, create/import are hidden without a writable system, the setting create form has a system select (read-only on edit), and edit/delete/restore/copy are hidden without write access. A 403 shows `この操作を行う権限がありません。`.
+- On a hub with sequence rules, users need read access to the `sequence_setting` master, otherwise the format dropdown in the setting form is empty.
+- Release order: release this package after the backend, and before a hub registers its access resolver.
 
 ### Why This Pattern?
 

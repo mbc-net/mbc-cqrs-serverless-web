@@ -136,6 +136,28 @@ export default function MasterSettingPage() {
 }
 ```
 
+### Per-system master access (optional)
+
+Pass `systems` to `AppProviders` to opt in to per-system access control:
+
+```tsx
+<AppProviders
+  user={user}
+  urlProvider={urlProvider}
+  httpClient={httpClient}
+  systems={[
+    { id: 'shared', label: 'Shared' },
+    { id: 'sales', label: 'Sales' },
+  ]}
+>
+```
+
+- Passing `systems` is the opt-in. Include `{ id: 'shared', ... }` if shared data should be offered. Without it, the package makes no request to `GET /master-access`, shows no new UI and sends no `systemId`.
+- The package calls `GET /master-access` (same API base as `/master-setting/list`). It expects `{ enabled, grants: [{ systemId, settingCode, read, write }] }`. A 404 or any failure is treated as "not enabled".
+- When enabled, setting and data lists get a system filter and column, create/import are hidden without a writable system, the setting create form has a system select (read-only on edit), and edit/delete/restore/copy are hidden without write access. A 403 shows `この操作を行う権限がありません。`.
+- On a hub with sequence rules, users need read access to the `sequence_setting` master, otherwise the format dropdown in the setting form is empty.
+- Release order: release this package after the backend, and before a hub registers its access resolver.
+
 ### Why use dynamic imports and the Layout-based Provider Pattern?
 
 - **Avoids Context Isolation** - React Context in npm packages can become isolated from the app's context. Setting up providers in a Layout ensures context is initialized before child components mount.
