@@ -158,4 +158,39 @@ describe('data form system scoping', () => {
     await waitFor(() => expect(http.post).toHaveBeenCalled())
     expect(http.post.mock.calls[0][1]).not.toHaveProperty('systemId')
   })
+
+  it('shows the permission message on a 403 save', async () => {
+    http.put.mockRejectedValue({ response: { status: 403 } })
+    await renderEdit()
+    fireEvent.click(screen.getByText('編集'))
+    fireEvent.change(screen.getAllByRole('textbox')[1], {
+      target: { value: 'Row2' },
+    })
+    fireEvent.click(screen.getByText('登録'))
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: 'この操作を行う権限がありません。',
+        })
+      )
+    )
+  })
+
+  it('keeps the generic save error when the feature is off', async () => {
+    mockAccess.mockReturnValue(access({ enabled: false }))
+    http.put.mockRejectedValue({ response: { status: 403 } })
+    await renderEdit()
+    fireEvent.click(screen.getByText('編集'))
+    fireEvent.change(screen.getAllByRole('textbox')[1], {
+      target: { value: 'Row2' },
+    })
+    fireEvent.click(screen.getByText('登録'))
+    await waitFor(() =>
+      expect(mockToast).toHaveBeenCalledWith(
+        expect.objectContaining({
+          description: 'ネットワークまたはサーバーエラーの可能性があります。',
+        })
+      )
+    )
+  })
 })

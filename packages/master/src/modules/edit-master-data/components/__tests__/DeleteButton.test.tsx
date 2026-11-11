@@ -88,5 +88,11 @@ describe('data DeleteButton / RestoreButton access errors', () => {
         })
       )
     )
+    await waitFor(() =>
+      expect(
+        (screen.getAllByText('復旧')[0].closest('button') as HTMLButtonElement)
+          .disabled
+      ).toBe(false)
+    )
   })
 })

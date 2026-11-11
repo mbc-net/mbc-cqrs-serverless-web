@@ -17,7 +17,10 @@ import { Switch } from '../../../components/ui/switch'
 import { Textarea } from '../../../components/ui/textarea'
 import { useToast } from '../../../components/ui/use-toast'
 import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
-import { getSettingCode } from '../../../lib/access/masterAccess'
+import {
+  getAccessErrorMessage,
+  getSettingCode,
+} from '../../../lib/access/masterAccess'
 import { API_URLS } from '../../../lib/constants/url'
 import useHealthCheck from '../../../lib/hook/useHealthCheck'
 import { useSubscribeCommandStatus } from '../../../lib/hook/useSubscribeMessage'
@@ -82,7 +85,7 @@ export default function EditMasterData() {
   const sk = params?.sk ? decodeURIComponent(params.sk) : undefined
 
   const loadingStore = useLoadingStore()
-  const { canWrite } = useMasterAccess()
+  const { enabled, canWrite } = useMasterAccess()
 
   const isEdit = !!(pk && sk)
   let typeCode = isEdit
@@ -350,14 +353,18 @@ export default function EditMasterData() {
         setSubmitting(false)
         toast({
           title: 'エラーが発生しました。',
-          description: 'ネットワークまたはサーバーエラーの可能性があります。',
+          description:
+            getAccessErrorMessage(error, enabled) ??
+            'ネットワークまたはサーバーエラーの可能性があります。',
           variant: 'destructive',
         })
       } else {
         setSubmitting(false)
         toast({
           title: 'エラーが発生しました。',
-          description: 'ネットワークまたはサーバーエラーの可能性があります。',
+          description:
+            getAccessErrorMessage(error, enabled) ??
+            'ネットワークまたはサーバーエラーの可能性があります。',
           variant: 'destructive',
         })
       }
