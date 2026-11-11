@@ -90,7 +90,7 @@ export function MasterAccessProvider({
       }
     }
     if (!enabled) {
-      return { ...PERMISSIVE, systems: list, writableSystems: list }
+      return { ...PERMISSIVE, systems: list }
     }
     return {
       loading: false,

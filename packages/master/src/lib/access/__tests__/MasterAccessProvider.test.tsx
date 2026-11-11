@@ -41,6 +41,7 @@ describe('MasterAccessProvider', () => {
     expect(get).toHaveBeenCalledWith('/master-access')
     expect(result.current.enabled).toBe(false)
     expect(result.current.canWrite('a', 'X')).toBe(true)
+    expect(result.current.writableSystems).toEqual([])
   })
 
   it('treats a 404 as not enabled', async () => {
@@ -49,6 +50,7 @@ describe('MasterAccessProvider', () => {
     await waitFor(() => expect(result.current.loading).toBe(false))
     expect(result.current.enabled).toBe(false)
     expect(result.current.canWrite('a', 'X')).toBe(true)
+    expect(result.current.writableSystems).toEqual([])
     expect(errorSpy).not.toHaveBeenCalled()
   })
 
