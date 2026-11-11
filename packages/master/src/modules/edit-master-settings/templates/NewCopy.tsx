@@ -9,6 +9,11 @@ import {
 } from 'next-usequerystate'
 import { useParams, useRouter } from 'next/navigation'
 import React, { useEffect, useMemo, useState } from 'react'
+import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
+import {
+  getAccessErrorMessage,
+  getSettingCode,
+} from '../../../lib/access/masterAccess'
 import { countDefault } from '../../../lib/constants/define'
 import { API_URLS } from '../../../lib/constants/url'
 import { usePagination } from '../../../lib/hook/usePagination'
@@ -64,6 +69,7 @@ export default function NewCopyMasterSettings() {
     sk: rawParams.sk ? decodeURIComponent(rawParams.sk) : undefined,
   }
   const httpClient = useHttpClient()
+  const { enabled, canWrite } = useMasterAccess()
   // --- State Management ---
   const [copyDestination, setCopyDestination] = useState('ALL') // 'ALL' or 'PARTIAL'
   const [copyMode, setCopyMode] = useState<MasterCopyDto.copyType>(
@@ -218,6 +224,7 @@ export default function NewCopyMasterSettings() {
     } catch (error) {
       toast({
         title: '汎用マスタコピーの登録に失敗しました。',
+        description: getAccessErrorMessage(error, enabled),
         variant: 'destructive',
       })
     } finally {
@@ -559,14 +566,16 @@ export default function NewCopyMasterSettings() {
         >
           戻る
         </CommonButton>
-        <CommonButton
-          className="min-w-[200px] shadow-[0px_4px_8px_#00000065]"
-          variant="primary"
-          onClick={handleCreateCopy}
-          loading={isSubmitting}
-        >
-          コピー登録
-        </CommonButton>
+        {canWrite(currentSetting?.systemId, getSettingCode(params.sk)) && (
+          <CommonButton
+            className="min-w-[200px] shadow-[0px_4px_8px_#00000065]"
+            variant="primary"
+            onClick={handleCreateCopy}
+            loading={isSubmitting}
+          >
+            コピー登録
+          </CommonButton>
+        )}
       </div>
     </div>
   )

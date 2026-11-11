@@ -16,6 +16,8 @@ import { Input } from '../../../components/ui/input'
 import { Switch } from '../../../components/ui/switch'
 import { Textarea } from '../../../components/ui/textarea'
 import { useToast } from '../../../components/ui/use-toast'
+import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
+import { getSettingCode } from '../../../lib/access/masterAccess'
 import { API_URLS } from '../../../lib/constants/url'
 import useHealthCheck from '../../../lib/hook/useHealthCheck'
 import { useSubscribeCommandStatus } from '../../../lib/hook/useSubscribeMessage'
@@ -80,6 +82,7 @@ export default function EditMasterData() {
   const sk = params?.sk ? decodeURIComponent(params.sk) : undefined
 
   const loadingStore = useLoadingStore()
+  const { canWrite } = useMasterAccess()
 
   const isEdit = !!(pk && sk)
   let typeCode = isEdit
@@ -580,12 +583,17 @@ export default function EditMasterData() {
   if (!currentSetting || (isEdit && !resData))
     return <LoadingOverlay isLoading />
 
+  const canWriteData = canWrite(
+    isEdit ? resData?.systemId : currentSetting?.systemId,
+    getSettingCode(currentSetting.sk)
+  )
+
   return (
     <>
       <div className="flex-col items-center gap-[50px]">
         <form className="bg-background w-full" onSubmit={handleSubmit(submit)}>
           <div className="bg-muted/50 p-4">
-            {resData?.tenantCode === tenantCode || !isEdit ? (
+            {(resData?.tenantCode === tenantCode || !isEdit) && canWriteData ? (
               <div className="flex justify-between gap-4">
                 <div className="flex gap-4">
                   {isEdit && readOnly ? (
