@@ -11,6 +11,8 @@ import { BaseUrlProvider, IUrlProvider } from './lib/constants/url'
 import { getClientInstance } from './lib/sdk/app-client'
 import apolloClientInstance from './appsync/apollo-client'
 import { LoadingProvider } from './lib/stores/provider'
+import { MasterAccessProvider } from './lib/access/MasterAccessProvider'
+import { SystemOption } from './lib/access/masterAccess'
 
 // --- Type Definitions for our Contexts ---
 
@@ -131,6 +133,10 @@ interface AppProvidersProps {
    * Useful for different environments or routing logic.
    */
   urlProvider?: IUrlProvider
+  /**
+   * (Optional) Systems to scope master access by. Without it, no access request is made.
+   */
+  systems?: SystemOption[]
 }
 
 /**
@@ -144,6 +150,7 @@ export function AppProviders({
   httpClient,
   apolloClient,
   urlProvider,
+  systems,
 }: AppProvidersProps) {
   // `useMemo` ensures that our services object is not recreated on every render,
   // which prevents unnecessary re-renders in consuming components.
@@ -159,7 +166,14 @@ export function AppProviders({
 
   return (
     <AppRootProvider services={services}>
-      <LoadingProvider>{children}</LoadingProvider>
+      <LoadingProvider>
+        <MasterAccessProvider
+          httpClient={services.httpClient}
+          systems={systems}
+        >
+          {children}
+        </MasterAccessProvider>
+      </LoadingProvider>
     </AppRootProvider>
   )
 }

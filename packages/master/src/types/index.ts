@@ -16,6 +16,7 @@ export type DataSettingDataEntity = {
   name: string
   version: number
   tenantCode?: string
+  systemId?: string
   // tenantCode?: string
   masterCode?: string
   masterType?: string
@@ -72,6 +73,7 @@ export type SettingDataEntity = {
   name: string
   version: number
   tenantCode?: string
+  systemId?: string
   // tenantCode?: string
   masterCode?: string
   masterType?: string

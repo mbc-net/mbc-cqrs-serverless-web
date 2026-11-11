@@ -12,6 +12,7 @@ export type MasterRdsEntity = {
   masterTypeCode: string
   masterCode: string
   tenantCode: string
+  systemId?: string
   seq: number
   code: string
   name: string

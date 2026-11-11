@@ -112,6 +112,7 @@ export const API_URLS = {
   MASTER: {
     BULK: '/master-bulk',
   },
+  ACCESS: '/master-access',
   HEALTH: '/',
   CCI: '/master/cci',
   MASTER_COPY: '/master/copy',
