@@ -157,9 +157,10 @@ Pass `systems` to `AppProviders` to opt in to per-system access control:
 - Passing `systems` is the opt-in. Include `{ id: 'shared', ... }` if shared data should be offered. Without it, the package makes no request to `GET /master-access`, shows no new UI and sends no `systemId`.
 - The package calls `GET /master-access` (same API base as `/master-setting/list`). It expects `{ enabled, grants: [{ systemId, settingCode, read, write }] }`. A 404 or any failure is treated as "not enabled".
 - When enabled, setting and data lists get a system filter and column, create/import are hidden without a writable system, the setting create form has a system select (read-only on edit), and edit/delete/restore/copy are hidden without write access. A 403 shows `この操作を行う権限がありません。`.
-- On a hub with sequence rules, users need read access to the `sequence_setting` master, otherwise the format dropdown in the setting form is empty.
+- On a hub with access rules enabled, users need read access to the `sequence_setting` master, otherwise the format dropdown in the setting form is empty.
 - Release order: release this package after the backend, and before a hub registers its access resolver. An older version of this package against a hub with a resolver registered sends no `systemId` when creating a setting, so creating needs write access on `shared`; lists still work, filtered by the backend.
-- While access is loading, write actions (create, import, save) are disabled.
+- While access is loading, create and import are hidden and save is disabled.
+- The delete and restore buttons now catch request errors for every host, including hosts without `systems`: a failed request shows the toast and resets the button.
 
 ### Why use dynamic imports and the Layout-based Provider Pattern?
 
