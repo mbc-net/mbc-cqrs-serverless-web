@@ -4,6 +4,11 @@ import { AxiosError } from 'axios'
 
 // --- Mocks ---
 
+const mockAccess = jest.fn()
+jest.mock('../../../../lib/access/MasterAccessProvider', () => ({
+  useMasterAccess: () => mockAccess(),
+}))
+
 const mockToast = jest.fn()
 jest.mock('../../../../components/ui/use-toast', () => ({
   useToast: () => ({
@@ -118,6 +123,54 @@ describe('master-settings/AddJsonData', () => {
     jest.clearAllMocks()
     subscribedFinishedCount = 0
     mockOnChangeText = null
+    mockAccess.mockReturnValue({ loading: false, enabled: false })
+  })
+
+  describe('systemId', () => {
+    it('sends systemId from a setting item', async () => {
+      mockPost.mockResolvedValue({ data: [] })
+      const mapRawItem = (raw: any) => ({
+        kind: 'setting' as const,
+        value: {
+          name: raw.name,
+          code: raw.code,
+          systemId: raw.systemId,
+          settingValue: {},
+        },
+      })
+      render(<AddJsonData {...defaultProps} mapRawItem={mapRawItem} />)
+      await setValueAndSave(
+        JSON.stringify([{ code: 'C', name: 'N', systemId: 'sys1' }])
+      )
+      await waitFor(() => expect(mockPost).toHaveBeenCalled())
+      expect(mockPost.mock.calls[0][1].items[0].systemId).toBe('sys1')
+    })
+
+    it('shows the permission message on 403', async () => {
+      const spy = jest.spyOn(console, 'error').mockImplementation(() => {})
+      mockAccess.mockReturnValue({ loading: false, enabled: true })
+      const err = new AxiosError('Forbidden')
+      err.response = {
+        data: {},
+        status: 403,
+        statusText: 'Forbidden',
+        headers: {},
+        config: {} as any,
+      }
+      mockPost.mockRejectedValue(err)
+      render(<AddJsonData {...defaultProps} />)
+      await setValueAndSave(
+        JSON.stringify([{ code: 'C', name: 'N', attributes: {} }])
+      )
+      await waitFor(() =>
+        expect(mockToast).toHaveBeenCalledWith(
+          expect.objectContaining({
+            description: 'この操作を行う権限がありません。',
+          })
+        )
+      )
+      spy.mockRestore()
+    })
   })
 
   describe('getErrorMessage (via API error handling)', () => {

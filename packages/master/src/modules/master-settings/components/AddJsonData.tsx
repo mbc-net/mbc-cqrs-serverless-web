@@ -23,6 +23,8 @@ import { DataSettingDataEntity, SettingDataEntity } from '../../../types'
 import { isValidBulkJson, sampleMixedJson } from '../schema'
 import JSONEditorComponent from '../../../components/JSONEditorComponent'
 import { getErrorMessage } from '../../../lib/utils/getErrorMessage'
+import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
+import { getAccessErrorMessage } from '../../../lib/access/masterAccess'
 import {
   isPlainObject,
   mapResultToBulkItem,
@@ -72,6 +74,7 @@ function ModalContent({
                         properties: {
                           code: { type: 'string' },
                           name: { type: 'string' },
+                          systemId: { type: 'string' },
                           attributes: {
                             $ref: '#/definitions/settingsAttributes',
                           },
@@ -211,6 +214,7 @@ export default function AddJsonData({
 }) {
   const router = useRouter()
   const { toast } = useToast()
+  const { enabled } = useMasterAccess()
   const [value, setValue] = useState<string>('')
   const [submitting, setSubmitting] = useState(false)
   const [open, setOpen] = useState(false)
@@ -293,6 +297,7 @@ export default function AddJsonData({
       tenantCode?: string
       settingCode?: string
       seq?: number
+      systemId?: string
     }[]
 
     // If mapper provided, transform first
@@ -401,7 +406,7 @@ export default function AddJsonData({
       const errorMessage = getErrorMessage(error)
       toast({
         title: 'マスターデータの反映に失敗しました。',
-        description: errorMessage,
+        description: getAccessErrorMessage(error, enabled) ?? errorMessage,
         variant: 'destructive',
       })
       setSubmitting(false)

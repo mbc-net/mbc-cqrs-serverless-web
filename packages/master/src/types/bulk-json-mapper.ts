@@ -4,6 +4,7 @@ export type MappedSetting = {
     name: string
     code: string
     tenantCode?: string
+    systemId?: string
     settingValue: Record<string, any>
   }
 }
@@ -29,6 +30,7 @@ export type BulkJsonItem = {
   tenantCode?: string
   settingCode?: string
   seq?: number
+  systemId?: string
 }
 
 export function isPlainObject(data: unknown): data is Record<string, unknown> {
@@ -42,6 +44,9 @@ export function mapResultToBulkItem(m: MapResult): BulkJsonItem {
       code: m.value.code,
       tenantCode: m.value.tenantCode,
       attributes: m.value.settingValue,
+      ...(typeof m.value.systemId === 'string' && m.value.systemId
+        ? { systemId: m.value.systemId }
+        : {}),
     }
   }
   return {
