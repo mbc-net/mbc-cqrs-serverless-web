@@ -36,7 +36,14 @@ jest.mock('../../../../lib/hook/useSubscribeMessage', () => ({
 }))
 jest.mock('../FieldsTable/FieldsTable', () => () => null)
 jest.mock('../FieldsTable/AddFieldsForm', () => () => null)
-jest.mock('../AddJsonData', () => () => null)
+const mockJson = {
+  code: 'J',
+  name: 'JName',
+  attributes: { description: 'd', fields: [] },
+}
+jest.mock('../AddJsonData', () => (p: any) => (
+  <button onClick={() => p.onSave(mockJson)}>json</button>
+))
 jest.mock('../CopyButton', () => () => <button>copy</button>)
 jest.mock('../ListCopyButton', () => () => <button>listcopy</button>)
 
@@ -122,6 +129,35 @@ describe('SettingsForm system scoping', () => {
     )
     const call = http.post.mock.calls.find(([u]) => !u.includes('check'))
     expect(call[1].systemId).toBe('a')
+  })
+
+  it('keeps the chosen system after a JSON import on create', async () => {
+    render(<SettingsForm setEditedData={jest.fn()} />)
+    fireEvent.click(screen.getByText('json'))
+    fireEvent.click(screen.getByText('保存'))
+    await waitFor(() =>
+      expect(http.post.mock.calls.some(([u]) => !u.includes('check'))).toBe(
+        true
+      )
+    )
+    const call = http.post.mock.calls.find(([u]) => !u.includes('check'))
+    expect(call[1].systemId).toBe('a')
+  })
+
+  it('posts no systemId when the feature is off', async () => {
+    mockAccess.mockReturnValue(
+      access({ enabled: false, systems: [], writableSystems: [] })
+    )
+    render(<SettingsForm setEditedData={jest.fn()} />)
+    fillCreate()
+    fireEvent.click(screen.getByText('保存'))
+    await waitFor(() =>
+      expect(http.post.mock.calls.some(([u]) => !u.includes('check'))).toBe(
+        true
+      )
+    )
+    const call = http.post.mock.calls.find(([u]) => !u.includes('check'))
+    expect(call[1]).not.toHaveProperty('systemId')
   })
 
   it('does not send systemId on update', async () => {

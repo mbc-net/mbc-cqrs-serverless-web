@@ -261,7 +261,7 @@ export default function SettingsForm({
 
   const assignSettingData2Form = (setting: SettingDataEntity) => {
     const { formData, fieldListData } = mapEntity2Form(setting)
-    form.reset(formData)
+    form.reset({ ...formData, systemId: form.getValues('systemId') })
     setFieldList(fieldListData)
   }
 
