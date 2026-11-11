@@ -1,5 +1,6 @@
 import {
   updateSettingSchema,
+  createSettingSchema,
   mapEntity2Form,
   mapForm2Dto,
   isValidSettingJson,
@@ -337,6 +338,35 @@ describe('edit-master-settings/schema', () => {
     ])('$desc', async ({ input, expected }) => {
       const result = await updateSettingSchema.safeParseAsync(input)
       expect(result.success).toBe(expected)
+    })
+  })
+  describe('system scoping', () => {
+    const httpClient = { post: jest.fn().mockResolvedValue({ data: false }) }
+    const base = { code: 'C', name: 'N', description: '' }
+
+    it('does not require systemId by default', async () => {
+      const r = await createSettingSchema(httpClient).safeParseAsync(base)
+      expect(r.success).toBe(true)
+    })
+
+    it('requires systemId when requireSystem is true', async () => {
+      const schema = createSettingSchema(httpClient, { requireSystem: true })
+      const bad = await schema.safeParseAsync(base)
+      expect(bad.success).toBe(false)
+      expect(!bad.success && bad.error.issues[0]).toMatchObject({
+        path: ['systemId'],
+        message: 'システムを選択してください。',
+      })
+      const ok = await schema.safeParseAsync({ ...base, systemId: 'lobo' })
+      expect(ok.success).toBe(true)
+    })
+
+    it('adds systemId to the dto only when present', () => {
+      const form = { code: 'C', name: 'N', description: '' }
+      expect(mapForm2Dto({ ...form }, [])).not.toHaveProperty('systemId')
+      expect(mapForm2Dto({ ...form, systemId: 'lobo' }, []).systemId).toBe(
+        'lobo'
+      )
     })
   })
 })

@@ -26,19 +26,28 @@ const settingSchemaObject = z.object({
   description: z.string(),
   copy_master_setting_on_cci_created: z.boolean().optional(),
   copy_master_data_on_cci_created: z.boolean().optional(),
+  systemId: z.string().optional(),
 })
 
 // 2. Create the function that adds the async refinement to the base schema.
-export const createSettingSchema = (httpClient) =>
-  settingSchemaObject.refine(
-    async ({ code }) => {
-      return await isCodeUnique(httpClient, code)
-    },
-    {
-      message: '既にこのコードは登録されています。',
-      path: ['code'],
-    }
-  )
+export const createSettingSchema = (
+  httpClient,
+  options?: { requireSystem?: boolean }
+) =>
+  settingSchemaObject
+    .refine(({ systemId }) => !options?.requireSystem || !!systemId, {
+      message: 'システムを選択してください。',
+      path: ['systemId'],
+    })
+    .refine(
+      async ({ code }) => {
+        return await isCodeUnique(httpClient, code)
+      },
+      {
+        message: '既にこのコードは登録されています。',
+        path: ['code'],
+      }
+    )
 
 export const updateSettingSchema = z.object({
   code: z
@@ -111,6 +120,7 @@ export const mapForm2Dto = (
   ({
     code: codeData.code,
     name: codeData.name,
+    ...(codeData.systemId && { systemId: codeData.systemId }),
     attributes: {
       description: codeData.description,
       fields: fieldData,

@@ -48,6 +48,12 @@ import AddFieldsForm from './FieldsTable/AddFieldsForm'
 import FieldsTable from './FieldsTable/FieldsTable'
 import ListCopyButton from './ListCopyButton'
 import { TENANT_SYSTEM_CODE } from '../../../lib/constants'
+import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
+import {
+  getAccessErrorMessage,
+  getSettingCode,
+} from '../../../lib/access/masterAccess'
+import SettingSystemField from './SettingSystemField'
 
 export const SEQUENCE_CODE = 'sequence_setting'
 
@@ -71,9 +77,15 @@ export default function SettingsForm({
     id: string
   } | null>(null)
 
+  const { loading, enabled, canWrite, writableSystems } = useMasterAccess()
+  const canWriteSetting =
+    !!editedData && canWrite(editedData.systemId, getSettingCode(editedData.sk))
+
   const form = useForm<SettingsSchema>({
     resolver: zodResolver(
-      editedData ? updateSettingSchema : createSettingSchema(httpClient)
+      editedData
+        ? updateSettingSchema
+        : createSettingSchema(httpClient, { requireSystem: enabled })
     ),
     defaultValues: {
       code: '',
@@ -154,6 +166,7 @@ export default function SettingsForm({
   const onSubmit = async (data: SettingsSchema) => {
     setSubmitting(true)
     let res: SettingDataEntity | undefined = undefined
+    let accessMessage: string | undefined
     try {
       const dto = mapForm2Dto(data, [
         ...fieldList.map((item) => {
@@ -200,6 +213,7 @@ export default function SettingsForm({
       }
     } catch (error) {
       console.error(error)
+      accessMessage = getAccessErrorMessage(error, enabled)
     }
 
     if (!res?.requestId) {
@@ -208,7 +222,8 @@ export default function SettingsForm({
         title: editedData
           ? 'データ更新に失敗しました。'
           : 'データ登録に失敗しました。',
-        description: '入力内容を確認した上で再度やり直してください。',
+        description:
+          accessMessage ?? '入力内容を確認した上で再度やり直してください。',
         variant: 'destructive',
       })
     } else {
@@ -295,23 +310,26 @@ export default function SettingsForm({
               <div className="flex justify-between gap-4">
                 {isEdit && readOnly ? (
                   <div className="flex gap-x-2">
-                    <div className="trigger">
-                      <Button
-                        key="set-edit"
-                        onClick={() => {
-                          setReadOnly(false)
-                        }}
-                        type="button"
-                      >
-                        編集
-                      </Button>
-                    </div>
-                    {user.tenantCode == TENANT_SYSTEM_CODE && (
-                      <>
-                        <CopyButton />
-                        <ListCopyButton />
-                      </>
+                    {canWriteSetting && (
+                      <div className="trigger">
+                        <Button
+                          key="set-edit"
+                          onClick={() => {
+                            setReadOnly(false)
+                          }}
+                          type="button"
+                        >
+                          編集
+                        </Button>
+                      </div>
                     )}
+                    {user.tenantCode == TENANT_SYSTEM_CODE &&
+                      canWriteSetting && (
+                        <>
+                          <CopyButton />
+                          <ListCopyButton />
+                        </>
+                      )}
                   </div>
                 ) : (
                   <div className="flex gap-4">
@@ -320,10 +338,13 @@ export default function SettingsForm({
                       type="submit"
                       loading={submitting}
                       disabled={
+                        (!isEdit &&
+                          (loading ||
+                            (enabled && writableSystems.length === 0))) ||
                         // Object.keys(form.formState.errors).length > 0 ||
                         JSON.stringify(form.getValues()) +
                           JSON.stringify(fieldList) ===
-                        originData
+                          originData
                       }
                     >
                       保存
@@ -346,7 +367,7 @@ export default function SettingsForm({
                     />
                   </div>
                 )}
-                {isEdit && (
+                {isEdit && canWriteSetting && (
                   <div className="flex gap-x-2">
                     <DeleteButton
                       tenantCode={user.tenantCode}
@@ -374,6 +395,13 @@ export default function SettingsForm({
               <div>名称登録</div>
             </div>
             <div className="bg-background grid gap-x-10 gap-y-2 p-6 pb-10 md:grid-cols-2">
+              <SettingSystemField
+                control={form.control}
+                editedSystemId={editedData?.systemId}
+                isEdit={isEdit}
+                disabled={readOnly && isEdit}
+              />
+
               <FormField
                 control={form.control}
                 name="code"
