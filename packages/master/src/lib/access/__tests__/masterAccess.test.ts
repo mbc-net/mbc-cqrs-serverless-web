@@ -5,7 +5,7 @@ import {
   getSettingCode,
   getWritableSystems,
   MasterAccessGrant,
-  systemSearchParam,
+  systemLabel,
 } from '../masterAccess'
 
 const g = (
@@ -63,10 +63,15 @@ describe('getWritableSystems', () => {
 })
 
 describe('helpers', () => {
-  it('turns an empty search value into undefined', () => {
-    expect(systemSearchParam('')).toBeUndefined()
-    expect(systemSearchParam(undefined)).toBeUndefined()
-    expect(systemSearchParam('a')).toBe('a')
+  it('resolves a system label, falling back to the raw id and shared', () => {
+    const systems = [
+      { id: 'a', label: 'System A' },
+      { id: 'shared', label: '共通' },
+    ]
+    expect(systemLabel(systems, 'a')).toBe('System A')
+    expect(systemLabel(systems, 'zzz')).toBe('zzz')
+    expect(systemLabel(systems, undefined)).toBe('共通')
+    expect(systemLabel([], '')).toBe('shared')
   })
   it('reads the setting code from both key shapes', () => {
     expect(getSettingCode('MASTER_SETTING#X')).toBe('X')

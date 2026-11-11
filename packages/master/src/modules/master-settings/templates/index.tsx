@@ -39,10 +39,7 @@ import { DataTableColumnHeader } from '../../../components/table/data-table-colu
 import AddJsonData from '../components/AddJsonData'
 import { SystemFilter } from '../../../components/SystemFilter'
 import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
-import {
-  SHARED_SYSTEM_ID,
-  systemSearchParam,
-} from '../../../lib/access/masterAccess'
+import { systemLabel } from '../../../lib/access/masterAccess'
 import type { MapResult } from '../../../types/bulk-json-mapper'
 import '../../../components/JsonEditor'
 
@@ -126,9 +123,7 @@ export default function MasterSetting({
       await httpClient.get<MasterRdsListEntity>(API_URLS.SETTING.GET_ALL, {
         params: {
           ...props,
-          ...(systemSearchParam(systemId) && {
-            systemId: systemSearchParam(systemId),
-          }),
+          ...(enabled && systemId && { systemId }),
           orderBys: data.ordering ? [data.ordering] : undefined,
         },
       })
@@ -241,10 +236,9 @@ export default function MasterSetting({
                 </div>
               ),
               cell: ({ row }) => {
-                const id = row.original.systemId || SHARED_SYSTEM_ID
                 return (
                   <div className="px-4">
-                    {systems.find((s) => s.id === id)?.label ?? id}
+                    {systemLabel(systems, row.original.systemId)}
                   </div>
                 )
               },
@@ -354,18 +348,20 @@ export default function MasterSetting({
                         </FormItem>
                       )}
                     />
-                    <FormField
-                      control={control}
-                      name="systemId"
-                      render={({ field }) => (
-                        <FormItem>
-                          <SystemFilter
-                            value={field.value}
-                            onChange={field.onChange}
-                          />
-                        </FormItem>
-                      )}
-                    />
+                    {enabled && (
+                      <FormField
+                        control={control}
+                        name="systemId"
+                        render={({ field }) => (
+                          <FormItem>
+                            <SystemFilter
+                              value={field.value}
+                              onChange={field.onChange}
+                            />
+                          </FormItem>
+                        )}
+                      />
+                    )}
                   </div>
                 </div>
               </div>

@@ -140,6 +140,16 @@ describe('MasterData list', () => {
     expect(listCall()).not.toHaveProperty('systemId')
   })
 
+  it('sends no systemId when the feature is off even if the query has one', async () => {
+    await ready()
+    await capturedGetData({
+      page: 1,
+      typeCode: 'MASTER_SETTING#X',
+      systemId: 'a',
+    })
+    expect(listCall()).not.toHaveProperty('systemId')
+  })
+
   it('sends the selected systemId', async () => {
     mockAccess.mockReturnValue(on)
     await ready()

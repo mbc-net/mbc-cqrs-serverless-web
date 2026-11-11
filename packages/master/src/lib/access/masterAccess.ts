@@ -36,8 +36,12 @@ export function getWritableSystems(
   )
 }
 
-export function systemSearchParam(value?: string): string | undefined {
-  return value || undefined
+export function systemLabel(
+  systems: SystemOption[],
+  systemId?: string
+): string {
+  const id = systemId || SHARED_SYSTEM_ID
+  return systems.find((s) => s.id === id)?.label ?? id
 }
 
 // MASTER_SETTING#X => X, X#A1 => X

@@ -13,7 +13,7 @@ import {
   SelectValue,
 } from '../../../components/ui/select'
 import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
-import { SHARED_SYSTEM_ID } from '../../../lib/access/masterAccess'
+import { systemLabel } from '../../../lib/access/masterAccess'
 
 const LABEL = 'システム'
 
@@ -40,12 +40,11 @@ export default function SettingSystemField({
   if (!enabled) return null
 
   if (isEdit) {
-    const id = editedSystemId || SHARED_SYSTEM_ID
     return (
       <div className="flex w-full flex-col gap-2">
         <span className="font-semibold">{LABEL}</span>
         <div data-testid="setting-system-readonly" className="text-sm">
-          {systems.find((s) => s.id === id)?.label ?? id}
+          {systemLabel(systems, editedSystemId)}
         </div>
       </div>
     )

@@ -96,6 +96,12 @@ describe('MasterSetting list', () => {
     expect(mockGet.mock.calls[0][1].params).not.toHaveProperty('systemId')
   })
 
+  it('sends no systemId when the feature is off even if the query has one', async () => {
+    render(<MasterSetting />)
+    await capturedGetData({ page: 1, systemId: 'a' })
+    expect(mockGet.mock.calls[0][1].params).not.toHaveProperty('systemId')
+  })
+
   it('sends the selected systemId', async () => {
     mockAccess.mockReturnValue(on([]))
     render(<MasterSetting />)

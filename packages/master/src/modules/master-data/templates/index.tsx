@@ -52,11 +52,7 @@ import { PaginateProps } from '../../../types/pagination'
 import AddJsonData from '../components/ActionBar/AddJsonData'
 import { SystemFilter } from '../../../components/SystemFilter'
 import { useMasterAccess } from '../../../lib/access/MasterAccessProvider'
-import {
-  getSettingCode,
-  SHARED_SYSTEM_ID,
-  systemSearchParam,
-} from '../../../lib/access/masterAccess'
+import { getSettingCode, systemLabel } from '../../../lib/access/masterAccess'
 import type { MapResult } from '../../../types/bulk-json-mapper'
 import '../../../components/JsonEditor'
 import { toast } from 'src/components/ui/use-toast'
@@ -132,9 +128,7 @@ export default function MasterData({
       await httpClient.get<MasterRdsListEntity>(API_URLS.DATA.GET_ALL, {
         params: {
           ...props,
-          ...(systemSearchParam(systemId) && {
-            systemId: systemSearchParam(systemId),
-          }),
+          ...(enabled && systemId && { systemId }),
           settingCode: data.typeCode.split('#').at(-1),
           orderBys: data.ordering ? [data.ordering] : undefined,
         },
@@ -308,10 +302,9 @@ export default function MasterData({
             accessorKey: 'systemId',
             header: () => <div className="px-4 font-bold">システム</div>,
             cell: ({ row }) => {
-              const id = row.original.systemId || SHARED_SYSTEM_ID
               return (
                 <div className="px-4">
-                  {systems.find((s) => s.id === id)?.label ?? id}
+                  {systemLabel(systems, row.original.systemId)}
                 </div>
               )
             },
@@ -564,18 +557,20 @@ export default function MasterData({
                               </FormItem>
                             )}
                           />
-                          <FormField
-                            control={control}
-                            name="systemId"
-                            render={({ field }) => (
-                              <FormItem>
-                                <SystemFilter
-                                  value={field.value}
-                                  onChange={field.onChange}
-                                />
-                              </FormItem>
-                            )}
-                          />
+                          {enabled && (
+                            <FormField
+                              control={control}
+                              name="systemId"
+                              render={({ field }) => (
+                                <FormItem>
+                                  <SystemFilter
+                                    value={field.value}
+                                    onChange={field.onChange}
+                                  />
+                                </FormItem>
+                              )}
+                            />
+                          )}
                         </div>
                       </div>
                     </div>
