@@ -28,7 +28,7 @@ import {
   verticalListSortingStrategy,
 } from '@dnd-kit/sortable'
 import { CSS } from '@dnd-kit/utilities'
-import { GripVertical, Trash2 } from 'lucide-react'
+import { GripVertical, MessageSquarePlus, Trash2, X } from 'lucide-react'
 import type React from 'react'
 import { Controller, useFieldArray, useFormContext } from 'react-hook-form'
 import type { SurveyItemType } from '../../types/schema'
@@ -58,11 +58,16 @@ const SortableOption: React.FC<{
     control,
     register,
     watch,
+    setValue,
     formState: { errors },
   } = useFormContext()
   const valueError = (errors as any).items?.[itemIndex]?.options?.[index]?.value
     ?.message as string | undefined
   const valueInputId = `items-${itemIndex}-options-${index}-value`
+  const notePath = `items.${itemIndex}.options.${index}.note`
+  // An empty string means "note being added"; undefined means no note
+  const note: string | undefined = watch(notePath)
+  const hasNote = note !== undefined
 
   const allItems: SurveyItemType[] = watch('items')
   const sectionHeaders = allItems.filter(
@@ -162,6 +167,21 @@ const SortableOption: React.FC<{
             type="button"
             variant="ghost"
             size="icon"
+            className={`shrink-0 ${hasNote ? 'text-primary' : 'text-muted-foreground'}`}
+            title="補足を追加" // Add supplementary note
+            disabled={hasNote}
+            onClick={() => setValue(notePath, '', { shouldDirty: true })}
+          >
+            <MessageSquarePlus className="h-4 w-4" />
+          </Button>
+        )}
+        {isOther && <div className="w-9 shrink-0" />}
+
+        {!isOther && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
             className="hover:bg-destructive/10 hover:text-destructive shrink-0"
             title="削除" // Delete
             onClick={() => removeOption(index)}
@@ -171,6 +191,28 @@ const SortableOption: React.FC<{
         )}
         {isOther && <div className="w-9 shrink-0" />}
       </div>
+      {!isOther && hasNote && (
+        <div className="mt-1 flex items-center gap-2 pl-[37px]">
+          <div className="flex-1">
+            <Input
+              placeholder="補足（回答時にオプションの横に表示）" // Note (shown next to the option when answering)
+              className="h-8 text-sm text-gray-500"
+              autoFocus={note === ''}
+              {...register(notePath)}
+            />
+          </div>
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="h-8 w-8 shrink-0"
+            title="補足を削除" // Remove note
+            onClick={() => setValue(notePath, undefined, { shouldDirty: true })}
+          >
+            <X className="h-4 w-4" />
+          </Button>
+        </div>
+      )}
       {valueError && (
         <p className="text-destructive mt-1 text-right text-xs">{valueError}</p>
       )}

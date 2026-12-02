@@ -5,6 +5,7 @@ import { Input } from '../../ui/input'
 import type React from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import type { SingleChoiceQuestionType } from '../../types/schema'
+import { OptionLabel } from '../option-note'
 import { QuestionWrapper } from '../question-wrapper'
 
 /**
@@ -87,8 +88,10 @@ export const SingleChoiceQuestionComponent: React.FC<{
               {/* Render regular options first */}
               {regularOptions.map((option) => (
                 <div key={option.value}>
-                  <div className="hover:bg-muted flex items-center space-x-2 rounded-md p-2 transition-colors">
+                  {/* items-start + mt-0.5 keep the control on the first line when the note wraps */}
+                  <div className="hover:bg-muted flex items-start space-x-2 rounded-md p-2 transition-colors">
                     <RadioGroupItem
+                      className="mt-0.5 shrink-0"
                       value={option.value}
                       id={`${question.id}-${option.value}`}
                     />
@@ -96,7 +99,7 @@ export const SingleChoiceQuestionComponent: React.FC<{
                       className="w-full cursor-pointer font-normal"
                       htmlFor={`${question.id}-${option.value}`}
                     >
-                      {option.label}
+                      <OptionLabel label={option.label} note={option.note} />
                     </Label>
                   </div>
                 </div>
