@@ -2,6 +2,7 @@
 import type React from 'react'
 import type { SingleChoiceQuestionType } from '../../../types/schema'
 import { OptionsCreator } from '../options-creator'
+import { OptionNote } from '../../../renderers/option-note'
 
 interface SingleChoiceCreatorProps {
   itemIndex: number
@@ -68,7 +69,10 @@ export const SingleChoicePreview: React.FC<SingleChoicePreviewProps> = ({
       {optionsToShow.slice(0, displayCount).map((option) => (
         <div key={option.value} className="flex items-center space-x-3">
           <div className="border-muted-foreground h-4 w-4 rounded-full border" />
-          <p className="text-muted-foreground">{option.label}</p>
+          <p className="text-muted-foreground">
+            {option.label}
+            <OptionNote note={option.note} />
+          </p>
         </div>
       ))}
       {remainingCount > 0 && (

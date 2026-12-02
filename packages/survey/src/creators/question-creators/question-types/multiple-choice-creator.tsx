@@ -13,6 +13,7 @@ import type React from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import type { MultipleChoiceQuestionType } from '../../../types/schema'
 import { OptionsCreator } from '../options-creator'
+import { OptionNote } from '../../../renderers/option-note'
 
 interface MultipleChoiceCreatorProps {
   itemIndex: number
@@ -151,7 +152,10 @@ export const MultipleChoicePreview: React.FC<MultipleChoicePreviewProps> = ({
       {optionsToShow.slice(0, displayCount).map((option) => (
         <div key={option.value} className="flex items-center space-x-3">
           <div className="border-muted-foreground h-4 w-4 rounded-sm border" />
-          <p className="text-muted-foreground">{option.label}</p>
+          <p className="text-muted-foreground">
+            {option.label}
+            <OptionNote note={option.note} />
+          </p>
         </div>
       ))}
       {remainingCount > 0 && (

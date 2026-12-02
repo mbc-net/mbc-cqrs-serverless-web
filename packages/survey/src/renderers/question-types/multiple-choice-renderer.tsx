@@ -5,6 +5,7 @@ import { Input } from '../../ui/input'
 import type React from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import type { MultipleChoiceQuestionType } from '../../types/schema'
+import { OptionLabel } from '../option-note'
 import { QuestionWrapper } from '../question-wrapper'
 
 /**
@@ -125,9 +126,11 @@ export const MultipleChoiceQuestionComponent: React.FC<{
 
               return (
                 <div key={option.value}>
-                  <div className="hover:bg-muted flex items-center space-x-2 rounded-md p-2 transition-colors">
+                  {/* items-start + mt-0.5 keep the control on the first line when the note wraps */}
+                  <div className="hover:bg-muted flex items-start space-x-2 rounded-md p-2 transition-colors">
                     <Checkbox
                       id={`${question.id}-${option.value}`}
+                      className="mt-0.5 shrink-0"
                       checked={isChecked}
                       onCheckedChange={(checked) =>
                         handleOptionChange(option.value, checked === true)
@@ -137,7 +140,7 @@ export const MultipleChoiceQuestionComponent: React.FC<{
                       className="w-full cursor-pointer font-normal"
                       htmlFor={`${question.id}-${option.value}`}
                     >
-                      {option.label}
+                      <OptionLabel label={option.label} note={option.note} />
                     </Label>
                   </div>
                 </div>

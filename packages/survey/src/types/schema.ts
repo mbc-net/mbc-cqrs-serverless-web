@@ -14,6 +14,8 @@ const QuestionOptionSchema = z
   .object({
     value: z.string().min(1, "Option 'value' cannot be empty."),
     label: z.string().min(1, "Option 'label' cannot be empty."),
+    // Supplementary note shown next to the label when answering; not part of the answer.
+    note: z.string().optional(),
     nextSectionId: z.string().optional(),
     isOther: z.boolean().optional(),
   })

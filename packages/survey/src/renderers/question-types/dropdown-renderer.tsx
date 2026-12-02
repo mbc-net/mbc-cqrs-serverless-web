@@ -10,6 +10,7 @@ import type React from 'react'
 import { useMemo } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import type { DropdownQuestionType } from '../../types/schema'
+import { OptionLabel } from '../option-note'
 import { QuestionWrapper } from '../question-wrapper'
 
 /**
@@ -56,13 +57,19 @@ export const DropdownQuestionComponent: React.FC<{
         >
           <Select onValueChange={field.onChange} value={field.value}>
             <SelectTrigger>
-              <SelectValue placeholder="オプションを選択してください..." />{' '}
+              {/* Explicit children keep the note out of the trigger; it only shows in the list */}
+              <SelectValue placeholder="オプションを選択してください...">
+                {
+                  question.options.find((opt) => opt.value === field.value)
+                    ?.label
+                }
+              </SelectValue>{' '}
               {/* Choose an option... */}
             </SelectTrigger>
             <SelectContent>
               {shuffledOptions.map((option) => (
                 <SelectItem key={option.value} value={option.value}>
-                  {option.label}
+                  <OptionLabel label={option.label} note={option.note} />
                 </SelectItem>
               ))}
             </SelectContent>
