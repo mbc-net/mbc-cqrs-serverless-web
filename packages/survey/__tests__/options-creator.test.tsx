@@ -56,4 +56,20 @@ describe('OptionsCreator', () => {
       value: 'Y',
     })
   })
+
+  it('adds and removes a supplementary note per option', () => {
+    render(<Harness />)
+    fireEvent.click(screen.getByText('オプションを追加'))
+    expect(getValues().items[0].options[0].note).toBeUndefined()
+
+    fireEvent.click(screen.getByTitle('補足を追加'))
+    fireEvent.change(screen.getByPlaceholderText(/^補足/), {
+      target: { value: 'cold note' },
+    })
+    expect(getValues().items[0].options[0].note).toBe('cold note')
+
+    fireEvent.click(screen.getByTitle('補足を削除'))
+    expect(getValues().items[0].options[0].note).toBeUndefined()
+    expect(screen.queryByPlaceholderText(/^補足/)).toBeNull()
+  })
 })

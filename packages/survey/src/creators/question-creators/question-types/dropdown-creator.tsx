@@ -2,6 +2,7 @@
 import type React from 'react'
 import type { DropdownQuestionType } from '../../../types/schema'
 import { OptionsCreator } from '../options-creator'
+import { OptionNote } from '../../../renderers/option-note'
 
 interface DropdownCreatorProps {
   itemIndex: number
@@ -48,7 +49,10 @@ export const DropdownPreview: React.FC<DropdownPreviewProps> = ({
           className="text-muted-foreground flex items-center space-x-2"
         >
           <span>{index + 1}.</span>
-          <p>{option.label}</p>
+          <p>
+            {option.label}
+            <OptionNote note={option.note} />
+          </p>
         </div>
       ))}
       {questionData.options && questionData.options.length > 3 && (
