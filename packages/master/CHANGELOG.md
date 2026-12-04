@@ -3,6 +3,60 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.52](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.51...v0.0.52) (2026-12-04)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.51](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.50...v0.0.51) (2026-12-02)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.50](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.49...v0.0.50) (2026-10-06)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.49](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.48...v0.0.49) (2026-10-05)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.48](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.47...v0.0.48) (2026-09-28)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.47](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.46...v0.0.47) (2026-09-28)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.46](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.45...v0.0.46) (2026-09-22)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
+## [0.0.45](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.44...v0.0.45) (2026-09-14)
+
+### Bug Fixes
+
+- **master:** prevent MD editor from locking page scroll in dialogs ([5ef3b6e](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/5ef3b6e691f739854e16a9757af1cac7765075aa))
+
+## [0.0.44](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.43...v0.0.44) (2026-06-10)
+
+### Features
+
+- **master:** enhance JSON data handling ([e0aa483](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/e0aa4836c5b6d40c8dbb89d7e98bc8d2563d9f3e))
+- **master:** update JSON data validation and enhance unit tests ([177f335](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/177f33503d1b6c664729d696c13993fe1790fdbb))
+
+## [0.0.43](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.42...v0.0.43) (2026-02-25)
+
+### Bug Fixes
+
+- **master:** correct MASTER.BULK API path to match backend controller ([1aae5de](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/1aae5de4d2d3b96d9b218f6696407f1a79d40044))
+- **master:** remove unstable deps from useEffect in CopyData and DetailCopy ([fe5a1f7](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/fe5a1f7293c60501c80e7dbe2728fb8d71baf38b))
+- **master:** remove unstable deps from useEffect to prevent infinite loop ([b850b28](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/b850b2817a23bf71b116020baedc6ccb20c03210))
+- **master:** use ref for savedResults to prevent stale closure race ([6fe9a2f](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/6fe9a2f5fe9ec935740a088519af248b62876e91))
+
+### Features
+
+- **master:** add JSON import refactoring, tests, and bug fixes ([df5c589](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/df5c5891da3f9a59e5fc260c8bcbde3fa6140e68))
+
 ## [0.0.42](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.41...v0.0.42) (2026-02-11)
 
 ### Bug Fixes
