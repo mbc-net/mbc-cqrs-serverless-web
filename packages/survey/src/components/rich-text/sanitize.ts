@@ -5,6 +5,7 @@ const ALLOWED_TAGS = [
   ...['strong', 'b', 'em', 'i', 'u', 's', 'sub', 'sup'],
   ...['ol', 'ul', 'li', 'blockquote', 'a'],
 ]
+const INLINE_TAGS = [...['br', 'span', 'strong', 'b', 'em', 'i', 'u', 's', 'a']]
 const ALLOWED_ATTR = ['class', 'style', 'href', 'data-list']
 
 let purify: ReturnType<typeof createDOMPurify> | undefined

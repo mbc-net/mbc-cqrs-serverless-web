@@ -150,12 +150,12 @@ export const MultipleChoicePreview: React.FC<MultipleChoicePreviewProps> = ({
   return (
     <div className="space-y-2">
       {optionsToShow.slice(0, displayCount).map((option) => (
-        <div key={option.value} className="flex items-center space-x-3">
-          <div className="border-muted-foreground h-4 w-4 rounded-sm border" />
-          <p className="text-muted-foreground">
+        <div key={option.value} className="flex items-start space-x-3">
+          <div className="border-muted-foreground mt-1 h-4 w-4 shrink-0 rounded-sm border" />
+          <div className="text-muted-foreground">
             {option.label}
             <OptionNote note={option.note} />
-          </p>
+          </div>
         </div>
       ))}
       {remainingCount > 0 && (
