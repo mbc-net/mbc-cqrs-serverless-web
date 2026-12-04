@@ -1,4 +1,5 @@
 'use client'
+import { RichTextContent } from '../components/rich-text/rich-text-content'
 import { Label } from '../ui/label'
 import type React from 'react'
 import { useFormContext } from 'react-hook-form'
@@ -7,6 +8,7 @@ interface QuestionWrapperProps {
   questionId: string
   label: string
   description?: string
+  descriptionBottom?: string
   isRequired?: boolean
   children: React.ReactNode
 }
@@ -19,6 +21,7 @@ export const QuestionWrapper: React.FC<QuestionWrapperProps> = ({
   questionId,
   label,
   description,
+  descriptionBottom,
   isRequired,
   children,
 }) => {
@@ -36,10 +39,15 @@ export const QuestionWrapper: React.FC<QuestionWrapperProps> = ({
         {label}
         {isRequired && <span className="text-destructive ml-1">*</span>}
       </Label>
-      {description && (
-        <p className="text-muted-foreground mb-4 mt-1 text-sm">{description}</p>
-      )}
+      <RichTextContent
+        value={description}
+        className="text-muted-foreground mb-4 mt-1 text-sm"
+      />
       <div className="mt-4">{children}</div>
+      <RichTextContent
+        value={descriptionBottom}
+        className="text-muted-foreground mt-4 text-sm"
+      />
       {error && (
         <p role="alert" className="text-destructive mt-2 text-sm font-medium">
           {error.message?.toString()}

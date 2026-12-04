@@ -1,0 +1,116 @@
+/* Compact look for the rich text editor. Scoped to .survey-rte, with enough
+   specificity to beat quill.snow.css whatever the import order. */
+.survey-rte .quill {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  background: #fff;
+  transition: border-color 0.15s;
+}
+.survey-rte .quill:focus-within {
+  border-color: #9ca3af;
+}
+.survey-rte .ql-toolbar.ql-snow {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 2px 0;
+  padding: 2px 4px;
+  border: 0;
+  border-bottom: 1px solid #e5e7eb;
+  border-radius: 5px 5px 0 0;
+  background: #f3f4f6;
+  font-family: inherit;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-formats {
+  display: inline-flex;
+  align-items: center;
+  margin: 0;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-formats + .ql-formats {
+  margin-left: 4px;
+  padding-left: 4px;
+  border-left: 1px solid #d1d5db;
+}
+.survey-rte .ql-toolbar.ql-snow button,
+.survey-rte .ql-toolbar.ql-snow .ql-color-picker,
+.survey-rte .ql-toolbar.ql-snow .ql-icon-picker {
+  width: 24px;
+  height: 22px;
+  padding: 3px 4px;
+  border-radius: 4px;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-color-picker,
+.survey-rte .ql-toolbar.ql-snow .ql-icon-picker {
+  padding: 0;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-color-picker .ql-picker-label,
+.survey-rte .ql-toolbar.ql-snow .ql-icon-picker .ql-picker-label {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px 4px;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-picker-label {
+  border: 0;
+  border-radius: 4px;
+}
+.survey-rte .ql-toolbar.ql-snow button:hover,
+.survey-rte .ql-toolbar.ql-snow button.ql-active,
+.survey-rte .ql-toolbar.ql-snow .ql-picker-label:hover,
+.survey-rte .ql-toolbar.ql-snow .ql-expanded .ql-picker-label {
+  background: #e5e7eb;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-picker.ql-size {
+  width: 64px;
+  height: 22px;
+  font-size: 12px;
+  font-weight: 400;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-picker.ql-size .ql-picker-label {
+  padding: 0 4px;
+  line-height: 22px;
+}
+.survey-rte .ql-toolbar.ql-snow .ql-picker-options {
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+}
+/* Text sizes: standard, small, large, extra large */
+.survey-rte .ql-snow .ql-picker.ql-size .ql-picker-label::before,
+.survey-rte .ql-snow .ql-picker.ql-size .ql-picker-item::before {
+  content: '標準';
+}
+.survey-rte .ql-snow .ql-picker.ql-size [data-value='small']::before {
+  content: '小';
+}
+.survey-rte .ql-snow .ql-picker.ql-size [data-value='large']::before {
+  content: '大';
+}
+.survey-rte .ql-snow .ql-picker.ql-size [data-value='huge']::before {
+  content: '特大';
+}
+.survey-rte .ql-container.ql-snow {
+  border: 0;
+  font-family: inherit;
+  font-size: 14px;
+}
+.survey-rte .ql-container .ql-editor {
+  min-height: 36px;
+  padding: 8px 10px;
+  line-height: 1.5;
+}
+.survey-rte .ql-container .ql-editor.ql-blank::before {
+  left: 10px;
+  right: 10px;
+  color: #9ca3af;
+  font-style: normal;
+}
+.survey-rte .ql-snow .ql-tooltip {
+  z-index: 20;
+  border: 1px solid #e5e7eb;
+  border-radius: 6px;
+  box-shadow: 0 4px 12px rgb(0 0 0 / 0.1);
+}
+.survey-rte .ql-snow .ql-tooltip input[type='text'] {
+  border-radius: 4px;
+}

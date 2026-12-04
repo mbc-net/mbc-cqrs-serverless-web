@@ -2,6 +2,17 @@ import { render, screen, fireEvent } from '@testing-library/react'
 import { useForm, FormProvider } from 'react-hook-form'
 import { OptionsCreator } from '../src/creators/question-creators/options-creator'
 
+// Quill needs a real browser; a textarea stands in for the editor here.
+jest.mock('../src/components/rich-text/rich-text-editor', () => ({
+  RichTextEditor: ({ value, onChange, placeholder }: any) => (
+    <textarea
+      placeholder={placeholder}
+      value={value}
+      onChange={(e) => onChange(e.target.value)}
+    />
+  ),
+}))
+
 let getValues: () => any
 
 function Harness() {
