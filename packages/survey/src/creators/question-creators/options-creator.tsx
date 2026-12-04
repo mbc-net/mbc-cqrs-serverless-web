@@ -1,6 +1,7 @@
 // components/survey-creator/options-creator.tsx
 'use client'
 
+import { RichTextEditor } from '../../components/rich-text/rich-text-editor'
 import { Button } from '../../ui/button'
 import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
@@ -20,7 +21,7 @@ import {
   useSensor,
   useSensors,
 } from '@dnd-kit/core'
-import { restrictToParentElement } from '@dnd-kit/modifiers'
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import {
   SortableContext,
   sortableKeyboardCoordinates,
@@ -192,13 +193,19 @@ const SortableOption: React.FC<{
         {isOther && <div className="w-9 shrink-0" />}
       </div>
       {!isOther && hasNote && (
-        <div className="mt-1 flex items-center gap-2 pl-[37px]">
-          <div className="flex-1">
-            <Input
-              placeholder="補足（回答時にオプションの横に表示）" // Note (shown next to the option when answering)
-              className="h-8 text-sm text-gray-500"
-              autoFocus={note === ''}
-              {...register(notePath)}
+        <div className="mt-1 flex items-start gap-2 pl-[37px]">
+          <div className="min-w-0 flex-1">
+            <Controller
+              control={control}
+              name={notePath}
+              render={({ field: noteField }) => (
+                <RichTextEditor
+                  value={noteField.value}
+                  onChange={noteField.onChange}
+                  placeholder="補足（回答時にオプションの下に表示）" // Note (shown under the option when answering)
+                  autoFocus={note === ''}
+                />
+              )}
             />
           </div>
           <Button
@@ -314,7 +321,9 @@ export const OptionsCreator: React.FC<OptionsCreatorProps> = ({
         sensors={sensors}
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
-        modifiers={[restrictToParentElement]}
+        // Not restrictToParentElement: it stops a tall row (one with a note)
+        // before it can pass a shorter row.
+        modifiers={[restrictToVerticalAxis]}
       >
         <SortableContext
           items={sortableFields.map((field) => field.id)}

@@ -38,14 +38,45 @@ describe('option note', () => {
     expect(SurveySchema.safeParse(schema).success).toBe(true)
   })
 
-  it('renders after the label of radio and checkbox options', () => {
+  it('renders under the label of radio and checkbox options', () => {
     render(<SurveyForm schema={schema} onSubmit={jest.fn()} />)
-    expect(screen.getByLabelText(/Cold \(radio note\)/)).toBeTruthy()
-    expect(screen.getByLabelText(/Rain \(checkbox note\)/)).toBeTruthy()
+    expect(screen.getByLabelText(/Cold\s*radio note/)).toBeTruthy()
+    expect(screen.getByLabelText(/Rain\s*checkbox note/)).toBeTruthy()
   })
 
   it('renders nothing for a blank note', () => {
     render(<SurveyForm schema={schema} onSubmit={jest.fn()} />)
+    expect(screen.getByLabelText('Warm')).toBeTruthy()
+  })
+
+  it('renders formatted notes sanitized', () => {
+    const rich: SurveySchemaType = {
+      title: 'Weather',
+      items: [
+        {
+          id: 'q_rich',
+          type: 'single-choice',
+          label: 'Radio',
+          options: [
+            {
+              value: '1',
+              label: 'Cold',
+              note: '<p><strong style="color: red; position: fixed">bold</strong><img src=x onerror=x()></p><p>two</p>',
+            },
+            { value: '2', label: 'Warm', note: '<p><br></p>' },
+          ],
+        },
+      ],
+    }
+    const { container } = render(
+      <SurveyForm schema={rich} onSubmit={jest.fn()} />
+    )
+    expect(screen.getByLabelText(/Cold\s*bold\s*two/)).toBeTruthy()
+    const bold = screen.getByText('bold')
+    expect(bold.tagName).toBe('STRONG')
+    expect(bold.style.color).toBe('red')
+    expect(bold.style.position).toBe('')
+    expect(container.querySelector('label img, label [onerror]')).toBeNull()
     expect(screen.getByLabelText('Warm')).toBeTruthy()
   })
 

@@ -46,13 +46,13 @@ export const DropdownPreview: React.FC<DropdownPreviewProps> = ({
       {optionsToShow.slice(0, 3).map((option, index) => (
         <div
           key={option.value}
-          className="text-muted-foreground flex items-center space-x-2"
+          className="text-muted-foreground flex items-start space-x-2"
         >
           <span>{index + 1}.</span>
-          <p>
+          <div>
             {option.label}
             <OptionNote note={option.note} />
-          </p>
+          </div>
         </div>
       ))}
       {questionData.options && questionData.options.length > 3 && (

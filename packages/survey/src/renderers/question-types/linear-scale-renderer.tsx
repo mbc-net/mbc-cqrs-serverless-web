@@ -35,6 +35,7 @@ export const LinearScaleQuestionComponent: React.FC<{
           questionId={question.id}
           label={question.label}
           description={question.description}
+          descriptionBottom={question.descriptionBottom}
           isRequired={question.validation?.required}
         >
           <RadioGroup

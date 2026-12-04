@@ -26,6 +26,9 @@ export default defineConfig({
   },
   // React、React DOM、Next.jsを外部化してコンテキスト分離問題を解決
   external: ['react', 'react-dom', 'next', 'next/navigation', 'next/dynamic'],
+  // tsup leaves dependencies out of the bundle, but hosts import `styles.css`
+  // directly, so Quill's stylesheet has to be part of it.
+  noExternal: [/^react-quill-new\/dist\/.+\.css$/],
   esbuildOptions(options) {
     // Classic JSX needs `React` in scope for `React.createElement`. The banner
     // supplies it; `postbuild.js` then strips colliding
