@@ -1,6 +1,9 @@
 // components/survey-creator/question-creator.tsx
 'use client'
 
+import { RichTextContent } from '../../components/rich-text/rich-text-content'
+import { RichTextEditor } from '../../components/rich-text/rich-text-editor'
+import { isBlankRichText } from '../../components/rich-text/rich-text-utils'
 import { Button } from '../../ui/button'
 import {
   DropdownMenu,
@@ -109,8 +112,15 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
     questionType
   )
 
+  const descriptionBottom =
+    questionData && 'descriptionBottom' in questionData
+      ? questionData.descriptionBottom
+      : undefined
   const [showDescription, setShowDescription] = useState(
-    () => !!questionData.description
+    () => !isBlankRichText(questionData.description)
+  )
+  const [showDescriptionBottom, setShowDescriptionBottom] = useState(
+    () => !isBlankRichText(descriptionBottom)
   )
   const [showValidation, setShowValidation] = useState(() => {
     if (questionType === 'short-text') {
@@ -388,10 +398,16 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
 
           <div className="mt-4 space-y-2">
             {showDescription && (
-              <Input
-                placeholder="説明" // "Description"
-                className="rounded-none border-0 px-1 text-sm shadow-none focus-visible:ring-0"
-                {...register(`${itemPath}.description`)}
+              <Controller
+                control={control}
+                name={`${itemPath}.description`}
+                render={({ field }) => (
+                  <RichTextEditor
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="質問説明１（上）" // "Question description 1 (top)"
+                  />
+                )}
               />
             )}
 
@@ -457,6 +473,20 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
             {questionType === 'date' && <DateCreator itemPath={itemPath} />}
 
             {questionType === 'time' && <TimeCreator itemPath={itemPath} />}
+
+            {showDescriptionBottom && (
+              <Controller
+                control={control}
+                name={`${itemPath}.descriptionBottom`}
+                render={({ field }) => (
+                  <RichTextEditor
+                    value={field.value}
+                    onChange={field.onChange}
+                    placeholder="質問説明２（下）" // "Question description 2 (bottom)"
+                  />
+                )}
+              />
+            )}
           </div>
 
           <Separator className="my-4" />
@@ -522,8 +552,20 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
                     }
                   }}
                 >
-                  {/* Description */}
-                  説明
+                  {/* Question description 1 (top) */}
+                  質問説明１（上）
+                </DropdownMenuCheckboxItem>
+                <DropdownMenuCheckboxItem
+                  checked={showDescriptionBottom}
+                  onCheckedChange={(checked) => {
+                    setShowDescriptionBottom(!!checked)
+                    if (!checked) {
+                      setValue(`${itemPath}.descriptionBottom`, '')
+                    }
+                  }}
+                >
+                  {/* Question description 2 (bottom) */}
+                  質問説明２（下）
                 </DropdownMenuCheckboxItem>
                 {(questionType === 'short-text' ||
                   questionType === 'long-text' ||
@@ -679,12 +721,15 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
                 />
               )}
             </p>
-            {questionData.description && (
-              <p className="text-muted-foreground text-sm">
-                {questionData.description}
-              </p>
-            )}
+            <RichTextContent
+              value={questionData.description}
+              className="text-muted-foreground text-sm"
+            />
             <div className="pt-2">{renderQuestionPreview()}</div>
+            <RichTextContent
+              value={descriptionBottom}
+              className="text-muted-foreground pt-2 text-sm"
+            />
           </div>
         </div>
       )}

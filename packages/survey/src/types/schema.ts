@@ -181,7 +181,10 @@ const TimeValidationSchema = BaseValidationRulesSchema
 const BaseQuestionSchema = z.object({
   id: z.string().min(1, "Question 'id' cannot be empty."),
   label: z.string(),
+  // Shown above the answer. HTML from the rich text editor, or legacy plain text.
   description: z.string().optional(),
+  // Shown below the answer. HTML from the rich text editor.
+  descriptionBottom: z.string().optional(),
   validation: BaseValidationRulesSchema.optional(),
   // Locked questions are read-only in the creator: no edit, delete, duplicate or drag.
   locked: z.boolean().optional(),
