@@ -27,6 +27,7 @@ import {
 } from '../../ui/select'
 import { Separator } from '../../ui/separator'
 import { Switch } from '../../ui/switch'
+import { Textarea } from '../../ui/textarea'
 import { cn, createId } from '../../utils'
 import type { useSortable } from '@dnd-kit/sortable'
 import {
@@ -46,7 +47,7 @@ import {
   Trash2,
 } from 'lucide-react'
 import type React from 'react'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Controller, useFormContext } from 'react-hook-form'
 import type {
   DateQuestionType,
@@ -84,6 +85,12 @@ interface QuestionCreatorProps {
   questionId: string
   dndAttributes?: ReturnType<typeof useSortable>['attributes']
   dndListeners?: ReturnType<typeof useSortable>['listeners']
+}
+
+const adjustTextareaHeight = (el: HTMLTextAreaElement | null) => {
+  if (!el) return
+  el.style.height = 'auto'
+  el.style.height = `${el.scrollHeight}px`
 }
 
 export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
@@ -158,6 +165,14 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
     !!questionData && 'locked' in questionData && !!questionData.locked
   // Locked questions can be selected (for the add-item toolbar) but never edited.
   const isActive = isSelected && !isLocked
+
+  const labelTextareaRef = useRef<HTMLTextAreaElement | null>(null)
+
+  useEffect(() => {
+    if (isActive) {
+      adjustTextareaHeight(labelTextareaRef.current)
+    }
+  }, [isActive, questionLabelValue])
 
   const handleDuplicate = () => {
     const currentItemData = getValues(`items.${itemIndex}`)
@@ -245,6 +260,10 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
     }
   }
 
+  const { ref: registerLabelRef, ...labelRegisterProps } = register(
+    `${itemPath}.label`
+  )
+
   return (
     <div
       id={questionId}
@@ -272,12 +291,17 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
             <GripHorizontal className="text-muted-foreground h-5 w-5" />
           </div>
 
-          <div className="flex items-center gap-4">
-            <textarea
+          <div className="flex items-start gap-4">
+            <Textarea
               placeholder="質問" // "Question"
-              rows={2}
-              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[76px] w-full resize-none rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
-              {...register(`${itemPath}.label`)}
+              rows={1}
+              className="h-12 min-h-0 w-full flex-grow resize-none overflow-hidden rounded-none border-0 border-b px-1 py-2 text-lg font-semibold shadow-none focus:outline-none focus-visible:border-[#19647E] focus-visible:ring-0 md:text-lg"
+              {...labelRegisterProps}
+              ref={(el) => {
+                registerLabelRef(el)
+                labelTextareaRef.current = el
+              }}
+              onInput={(e) => adjustTextareaHeight(e.currentTarget)}
             />
             <Controller
               control={control}
