@@ -15,7 +15,6 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '../../ui/dropdown-menu'
-import { Input } from '../../ui/input'
 import { Label } from '../../ui/label'
 import {
   Select,
@@ -274,9 +273,10 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
           </div>
 
           <div className="flex items-center gap-4">
-            <Input
+            <textarea
               placeholder="質問" // "Question"
-              className="h-12 flex-grow rounded-none border-0 border-b px-1 text-lg font-semibold shadow-none focus-visible:ring-0"
+              rows={2}
+              className="border-input bg-background ring-offset-background placeholder:text-muted-foreground focus-visible:ring-ring flex min-h-[76px] w-full resize-none rounded-md border px-3 py-2 text-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
               {...register(`${itemPath}.label`)}
             />
             <Controller
@@ -712,7 +712,7 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
             </div>
           )}
           <div className="space-y-2">
-            <p className="flex items-center gap-2 font-semibold">
+            <p className="flex items-center gap-2 whitespace-pre-line font-semibold">
               {questionLabel || '未タイトルの質問'} {/* Untitled Question */}
               {isLocked && (
                 <Lock
