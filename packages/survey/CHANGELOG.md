@@ -3,6 +3,13 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.53](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.52...v0.0.53) (2026-12-10)
+
+### Features
+
+- **survey:** change multi line on template question ([0fd2833](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/0fd28334d41d625128a9faf8a355eecca576bf50))
+- **survey:** change text-input to text-area, prevent Enter from submitting the form ([e4bdfd0](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/e4bdfd011a49282e915610f451d5b550da43d830))
+
 ## [0.0.52](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.51...v0.0.52) (2026-12-04)
 
 ### Features
