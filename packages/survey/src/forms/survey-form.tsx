@@ -215,6 +215,14 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
     <FormProvider {...methods}>
       <form
         onSubmit={handleSubmit(onFormSubmit)}
+        onKeyDown={(e) => {
+          if (
+            e.key === 'Enter' &&
+            (e.target as HTMLElement).tagName === 'INPUT'
+          ) {
+            e.preventDefault()
+          }
+        }}
         className={cn(
           'mx-auto my-12 max-w-3xl space-y-8',
           disabled && 'pointer-events-none opacity-50'
