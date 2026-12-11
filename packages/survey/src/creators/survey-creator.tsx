@@ -369,6 +369,22 @@ export const SurveyCreator: React.FC<SurveyCreatorProps> = ({
     <FormProvider {...methods}>
       <form
         onSubmit={handleSubmit(handleFormSubmit)}
+        onKeyDownCapture={(e) => {
+          const target = e.target as HTMLElement
+          if (target.isContentEditable) return
+          if (e.key === 'Enter' && target.tagName !== 'TEXTAREA') {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+          if (
+            e.key === ' ' &&
+            target.tagName !== 'TEXTAREA' &&
+            target.tagName !== 'INPUT'
+          ) {
+            e.preventDefault()
+            e.stopPropagation()
+          }
+        }}
         className={disabled ? 'pointer-events-none opacity-50' : ''}
       >
         <Button ref={submitButtonRef} className="hidden" type="submit">

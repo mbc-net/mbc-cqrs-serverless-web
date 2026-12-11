@@ -37,7 +37,10 @@ export const FloatingActionBar: React.FC<FloatingActionBarProps> = ({
         variant="ghost"
         size="icon"
         disabled={disableAddQuestion}
-        onClick={() => onAddQuestion(context.index)}
+        onClick={(e) => {
+          e.currentTarget.blur()
+          onAddQuestion(context.index)
+        }}
         title={
           disableAddQuestion
             ? 'ロックされたセクションには質問を追加できません' // Cannot add questions into a locked section
@@ -69,7 +72,10 @@ export const FloatingActionBar: React.FC<FloatingActionBarProps> = ({
         type="button"
         variant="ghost"
         size="icon"
-        onClick={() => onAddSection(context.index)}
+        onClick={(e) => {
+          e.currentTarget.blur()
+          onAddSection(context.index)
+        }}
         title={
           disableAddQuestion
             ? 'ロックされたセクションの後にセクションを追加' // Add section after locked section
