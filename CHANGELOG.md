@@ -3,6 +3,99 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.53](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.52...v0.0.53) (2026-12-10)
+
+### Features
+
+- **survey:** change multi line on template question ([0fd2833](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/0fd28334d41d625128a9faf8a355eecca576bf50))
+- **survey:** change text-input to text-area, prevent Enter from submitting the form ([e4bdfd0](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/e4bdfd011a49282e915610f451d5b550da43d830))
+
+## [0.0.52](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.51...v0.0.52) (2026-12-04)
+
+### Features
+
+- **survey:** enhance rich text editor integration and update option notes rendering ([bb8f299](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/bb8f29900e3a2972ec76966531a0ba7afb64a4eb))
+- **survey:** implement rich text editor and content components, add descriptionBottom support ([0935ab3](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/0935ab3ab358e719c8c52a52199817ad5b250bd0))
+
+## [0.0.51](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.50...v0.0.51) (2026-12-02)
+
+### Features
+
+- **survey:** add supplementary notes to options and implement related tests ([9080264](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/9080264b6e1b8486a15fc8af335c080490030842))
+
+## [0.0.50](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.49...v0.0.50) (2026-10-06)
+
+### Bug Fixes
+
+- **survey:** expose setTenantCodeResolver as the ./tenant subpath ([921fade](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/921fadedc719e56cd3840067bddb1a82b0565af5))
+
+### Features
+
+- **survey:** let the host app resolve the tenant code per request ([16071d4](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/16071d42dd642e82de86c41134797d8f60800a1c))
+
+## [0.0.49](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.48...v0.0.49) (2026-10-05)
+
+### Features
+
+- **survey:** allow choice option values distinct from labels ([510910b](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/510910b44b73e462ad632fb5d9260217d22ca9d6))
+
+## [0.0.48](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.47...v0.0.48) (2026-09-28)
+
+### Bug Fixes
+
+- **survey:** dedupe React imports in built chunks for Turbopack ([2db1165](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/2db11656eea1f4cdf37c59a0ff15782c0c8438de))
+
+## [0.0.47](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.46...v0.0.47) (2026-09-28)
+
+### Bug Fixes
+
+- **survey:** resolve tsc errors in section creator and form components ([45c8624](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/45c86241491e87e9ef1f01058039fbf9265695b7))
+
+### Features
+
+- **survey:** allow adding a section after a locked section ([69c0f94](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/69c0f94c922da1b278fa8be08a95d19ad3984796))
+- **survey:** support locked sections in the survey creator ([932f4b5](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/932f4b57f67ad8b7aac33c4e148f4c5ed58a652c))
+
+## [0.0.46](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.45...v0.0.46) (2026-09-22)
+
+### Bug Fixes
+
+- **survey:** declare all imported dependencies and guard with a test ([ba98d3e](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/ba98d3ec8a3b35f046a5c2dd6c28aac72243641c))
+- **survey:** use stable generated ids for questions and sections ([d8ff131](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/d8ff131ff572d5e07bc2b4d6315193fdecde8213))
+
+### Features
+
+- **survey:** enhance SurveyForm to support editing existing answers ([5e147f5](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/5e147f55cef8e3da990a643d8a17d6064f7c6183))
+- **survey:** pass answer metadata as a second onSubmit argument ([47d2418](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/47d2418e7091cc1f6198f74834d343d244238cc6))
+- **survey:** reject surveys with duplicate item ids ([4d4794d](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/4d4794d6a60bcbb94c4dd4bee1a85555caed00dd))
+- **survey:** support locked questions in the survey creator ([f079008](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/f0790085e47ec636caab92ff12842837c9fb5dc7))
+
+## [0.0.45](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.44...v0.0.45) (2026-09-14)
+
+### Bug Fixes
+
+- **master:** prevent MD editor from locking page scroll in dialogs ([5ef3b6e](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/5ef3b6e691f739854e16a9757af1cac7765075aa))
+
+## [0.0.44](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.43...v0.0.44) (2026-06-10)
+
+### Features
+
+- **master:** enhance JSON data handling ([e0aa483](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/e0aa4836c5b6d40c8dbb89d7e98bc8d2563d9f3e))
+- **master:** update JSON data validation and enhance unit tests ([177f335](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/177f33503d1b6c664729d696c13993fe1790fdbb))
+
+## [0.0.43](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.42...v0.0.43) (2026-02-25)
+
+### Bug Fixes
+
+- **master:** correct MASTER.BULK API path to match backend controller ([1aae5de](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/1aae5de4d2d3b96d9b218f6696407f1a79d40044))
+- **master:** remove unstable deps from useEffect in CopyData and DetailCopy ([fe5a1f7](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/fe5a1f7293c60501c80e7dbe2728fb8d71baf38b))
+- **master:** remove unstable deps from useEffect to prevent infinite loop ([b850b28](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/b850b2817a23bf71b116020baedc6ccb20c03210))
+- **master:** use ref for savedResults to prevent stale closure race ([6fe9a2f](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/6fe9a2f5fe9ec935740a088519af248b62876e91))
+
+### Features
+
+- **master:** add JSON import refactoring, tests, and bug fixes ([df5c589](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/df5c5891da3f9a59e5fc260c8bcbde3fa6140e68))
+
 ## [0.0.42](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.41...v0.0.42) (2026-02-11)
 
 ### Bug Fixes
