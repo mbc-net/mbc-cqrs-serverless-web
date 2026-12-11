@@ -1,8 +1,8 @@
 // components/ui/survey/survey-form.tsx
 'use client'
 import { Button } from '../ui/button'
-import { useMemo, useState } from 'react'
-import { FormProvider, useForm } from 'react-hook-form'
+import { useMemo, useRef, useState } from 'react'
+import { type FieldErrors, FormProvider, useForm } from 'react-hook-form'
 import { DateQuestionComponent } from '../renderers/question-types/date-renderer'
 import { DropdownQuestionComponent } from '../renderers/question-types/dropdown-renderer'
 import { LinearScaleQuestionComponent } from '../renderers/question-types/linear-scale-renderer'
@@ -62,8 +62,12 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
   defaultValues,
   submitLabel = 'アンケートを送信', // Submit Survey
 }) => {
-  const methods = useForm<SurveyAnswers>({ defaultValues })
-  const { handleSubmit, trigger, getValues, watch } = methods
+  const formRef = useRef<HTMLFormElement>(null)
+  const methods = useForm<SurveyAnswers>({
+    defaultValues,
+    shouldFocusError: false,
+  })
+  const { handleSubmit, trigger, getValues, getFieldState, watch } = methods
 
   const surveyPages = useMemo((): SurveyPage[] => {
     const pages: SurveyPage[] = []
@@ -161,6 +165,17 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
     [currentSection, surveyPages, watchedAnswers]
   )
 
+  const scrollToQuestion = (questionId: string) => {
+    const formEl = formRef.current
+    if (!formEl) return
+    const target = Array.from(
+      formEl.querySelectorAll('[data-question-id]')
+    ).find((el) => el.getAttribute('data-question-id') === questionId)
+    if (target && typeof target.scrollIntoView === 'function') {
+      target.scrollIntoView({ behavior: 'smooth', block: 'start' })
+    }
+  }
+
   const handleNextSection = async () => {
     if (!currentSection) return
 
@@ -174,6 +189,13 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
       const { nextSectionId: finalNextId } = determineNextStep(getValues())
       if (finalNextId) {
         setSectionHistory((prev) => [...prev, finalNextId])
+      }
+    } else {
+      const firstInvalid = currentSection.questions.find((q) =>
+        Boolean(getFieldState(q.id).error)
+      )
+      if (firstInvalid) {
+        scrollToQuestion(firstInvalid.id)
       }
     }
   }
@@ -203,6 +225,16 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
     onSubmit(answers, meta)
   }
 
+  const handleFormInvalid = (errors: FieldErrors<SurveyAnswers>) => {
+    const firstInvalid = (currentSection?.questions ?? []).find((q) =>
+      Boolean(errors[q.id])
+    )
+    const firstInvalidId = firstInvalid?.id ?? Object.keys(errors)[0]
+    if (firstInvalidId) {
+      scrollToQuestion(firstInvalidId)
+    }
+  }
+
   if (!currentSection) {
     return (
       <div className="p-8 text-center">
@@ -214,7 +246,18 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
   return (
     <FormProvider {...methods}>
       <form
-        onSubmit={handleSubmit(onFormSubmit)}
+        ref={formRef}
+        onSubmit={handleSubmit(onFormSubmit, handleFormInvalid)}
+        onKeyDown={(e) => {
+          const target = e.target as HTMLElement
+          if (
+            e.key === 'Enter' &&
+            target.tagName !== 'TEXTAREA' &&
+            !target.isContentEditable
+          ) {
+            e.preventDefault()
+          }
+        }}
         className={cn(
           'mx-auto my-12 max-w-3xl space-y-8',
           disabled && 'pointer-events-none opacity-50'
@@ -325,7 +368,7 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
                 type="button"
                 key="submit-btn"
                 disabled={disabled}
-                onClick={handleSubmit(onFormSubmit)}
+                onClick={handleSubmit(onFormSubmit, handleFormInvalid)}
               >
                 {submitLabel}
               </Button>
