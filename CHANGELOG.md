@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.54](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.53...v0.0.54) (2026-12-11)
+
+### Bug Fixes
+
+- **survey:** prevent enter side effect (submit, spam add) on question/answer, scroll to unansweared question ([7d7447b](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/7d7447bd922733bf05651734d77fa6016c346479))
+
 ## [0.0.53](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.52...v0.0.53) (2026-12-10)
 
 ### Features
