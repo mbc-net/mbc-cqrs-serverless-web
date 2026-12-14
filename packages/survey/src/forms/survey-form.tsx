@@ -1,7 +1,7 @@
 // components/ui/survey/survey-form.tsx
 'use client'
 import { Button } from '../ui/button'
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { type FieldErrors, FormProvider, useForm } from 'react-hook-form'
 import { DateQuestionComponent } from '../renderers/question-types/date-renderer'
 import { DropdownQuestionComponent } from '../renderers/question-types/dropdown-renderer'
@@ -111,6 +111,20 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
     () => surveyPages.find((p) => p.id === currentSectionId),
     [surveyPages, currentSectionId]
   )
+
+  const sectionTopRef = useRef<HTMLDivElement>(null)
+  const isFirstRenderRef = useRef(true)
+
+  useEffect(() => {
+    if (isFirstRenderRef.current) {
+      isFirstRenderRef.current = false
+      return
+    }
+    sectionTopRef.current?.scrollIntoView({
+      behavior: 'smooth',
+      block: 'start',
+    })
+  }, [currentSectionId])
 
   const watchedAnswers = watch()
 
@@ -272,7 +286,7 @@ export const SurveyForm: React.FC<SurveyFormProps> = ({
           )}
         </div>
 
-        <div key={currentSection.id}>
+        <div key={currentSection.id} ref={sectionTopRef}>
           <h2 className="mb-6 border-b pb-2 text-2xl font-semibold">
             {currentSection.title}
           </h2>
