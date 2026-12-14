@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.55](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.54...v0.0.55) (2026-12-14)
+
+### Features
+
+- **survey:** add option enableChangeLockedRequired, defaultLockedRequired ([058b2c1](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/058b2c1e8526099604f3abaa9f266503112a217f))
+
 ## [0.0.54](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.53...v0.0.54) (2026-12-11)
 
 ### Bug Fixes
