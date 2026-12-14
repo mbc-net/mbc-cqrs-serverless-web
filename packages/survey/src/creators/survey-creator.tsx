@@ -59,6 +59,8 @@ interface SurveyCreatorProps {
   submitButtonRef?: React.RefObject<HTMLButtonElement>
   disabled?: boolean
   onSchemaChange?: (schema: SurveySchemaType) => void
+  defaultLockedRequired?: boolean
+  enableChangeLockedRequired?: boolean
 }
 
 export const SurveyCreator: React.FC<SurveyCreatorProps> = ({
@@ -67,6 +69,8 @@ export const SurveyCreator: React.FC<SurveyCreatorProps> = ({
   disabled = false,
   submitButtonRef,
   onSchemaChange,
+  defaultLockedRequired = false,
+  enableChangeLockedRequired = false,
 }) => {
   const [activeElementId, setActiveElementId] = useState<string | null>(null)
   const preDragActiveId = useRef<string | null>(null)
@@ -496,6 +500,10 @@ export const SurveyCreator: React.FC<SurveyCreatorProps> = ({
                               setPendingActiveDataId={setPendingActiveDataId}
                               activeElementId={activeElementId}
                               setActiveElementId={setActiveElementId}
+                              defaultLockedRequired={defaultLockedRequired}
+                              enableChangeLockedRequired={
+                                enableChangeLockedRequired
+                              }
                             />
                           )
                           return (
