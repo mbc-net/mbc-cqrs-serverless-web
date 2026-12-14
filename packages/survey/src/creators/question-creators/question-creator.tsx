@@ -85,6 +85,8 @@ interface QuestionCreatorProps {
   questionId: string
   dndAttributes?: ReturnType<typeof useSortable>['attributes']
   dndListeners?: ReturnType<typeof useSortable>['listeners']
+  defaultLockedRequired?: boolean
+  enableChangeLockedRequired?: boolean
 }
 
 const adjustTextareaHeight = (el: HTMLTextAreaElement | null) => {
@@ -103,6 +105,8 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
   questionId,
   dndAttributes,
   dndListeners,
+  defaultLockedRequired = false,
+  enableChangeLockedRequired = false,
 }) => {
   const { register, control, watch, getValues, setValue, unregister } =
     useFormContext()
@@ -173,6 +177,22 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
       adjustTextareaHeight(labelTextareaRef.current)
     }
   }, [isActive, questionLabelValue])
+
+  useEffect(() => {
+    if (
+      isLocked &&
+      defaultLockedRequired &&
+      questionData?.validation?.required === undefined
+    ) {
+      setValue(`${itemPath}.validation.required`, defaultLockedRequired)
+    }
+  }, [
+    isLocked,
+    defaultLockedRequired,
+    questionData?.validation?.required,
+    itemPath,
+    setValue,
+  ])
 
   const handleDuplicate = () => {
     const currentItemData = getValues(`items.${itemIndex}`)
@@ -755,6 +775,30 @@ export const QuestionCreator: React.FC<QuestionCreatorProps> = ({
               className="text-muted-foreground pt-2 text-sm"
             />
           </div>
+          {isLocked && isSelected && enableChangeLockedRequired && (
+            <div className="mt-4 flex items-center justify-end gap-2 border-t pt-4">
+              <div className="flex items-center space-x-2">
+                <Label
+                  htmlFor={`${itemPath}.validation.required`}
+                  className="cursor-pointer text-sm font-medium"
+                >
+                  {/* Required */}
+                  必須
+                </Label>
+                <Controller
+                  control={control}
+                  name={`${itemPath}.validation.required`}
+                  render={({ field }) => (
+                    <Switch
+                      id={`${itemPath}.validation.required`}
+                      checked={field.value ?? defaultLockedRequired}
+                      onCheckedChange={field.onChange}
+                    />
+                  )}
+                />
+              </div>
+            </div>
+          )}
         </div>
       )}
     </div>

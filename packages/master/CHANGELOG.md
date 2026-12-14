@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.55](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.54...v0.0.55) (2026-12-14)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/master-web
+
 ## [0.0.54](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.53...v0.0.54) (2026-12-11)
 
 **Note:** Version bump only for package @mbc-cqrs-serverless/master-web
