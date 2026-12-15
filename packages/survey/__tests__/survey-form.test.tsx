@@ -139,4 +139,62 @@ describe('SurveyForm editing an existing answer', () => {
 
     expect(screen.getByRole('button', { name: '回答を更新' })).toBeTruthy()
   })
+
+  it('scrolls to top of section on Next and Back navigation but not on initial mount', async () => {
+    const scrollIntoViewMock = jest.fn()
+    const originalScrollIntoView = Element.prototype.scrollIntoView
+    Element.prototype.scrollIntoView = scrollIntoViewMock
+
+    try {
+      const multiSectionSchema: SurveySchemaType = {
+        title: 'Multi Section Survey',
+        items: [
+          {
+            id: 'sec_1',
+            type: 'section-header',
+            title: 'Section 1',
+          },
+          {
+            id: 'q_1',
+            type: 'short-text',
+            label: 'Question 1',
+          },
+          {
+            id: 'sec_2',
+            type: 'section-header',
+            title: 'Section 2',
+          },
+          {
+            id: 'q_2',
+            type: 'short-text',
+            label: 'Question 2',
+          },
+        ],
+      }
+
+      render(<SurveyForm schema={multiSectionSchema} onSubmit={jest.fn()} />)
+
+      expect(scrollIntoViewMock).not.toHaveBeenCalled()
+
+      fireEvent.click(screen.getByRole('button', { name: /次へ/ }))
+      await screen.findByText('Section 2')
+
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(1)
+      expect(scrollIntoViewMock).toHaveBeenLastCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      })
+
+      fireEvent.click(screen.getByRole('button', { name: /前へ/ }))
+      await screen.findByText('Section 1')
+
+      expect(scrollIntoViewMock).toHaveBeenCalledTimes(2)
+      expect(scrollIntoViewMock).toHaveBeenLastCalledWith({
+        behavior: 'smooth',
+        block: 'start',
+      })
+    } finally {
+      Element.prototype.scrollIntoView = originalScrollIntoView
+    }
+  })
 })
