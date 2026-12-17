@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.57](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.56...v0.0.57) (2026-12-17)
+
+### Features
+
+- **master:** add delete status column ([33d2a27](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/33d2a27bda9dcb856da16d446ca8151184e86e63))
+
 ## [0.0.56](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.55...v0.0.56) (2026-12-15)
 
 **Note:** Version bump only for package @mbc-cqrs-serverless/master-web
