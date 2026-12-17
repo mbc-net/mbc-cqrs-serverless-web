@@ -16,6 +16,7 @@ import LoadingOverlay from '../../../components/LoadingOverlay'
 import { BackButton } from '../../../components/buttons/back-button'
 import { DataTable } from '../../../components/table/data-table'
 import { DataTableColumnHeader } from '../../../components/table/data-table-column-header'
+import { createDeletedStatusColumn } from '../../../components/table/deleted-status-column'
 import {
   Accordion,
   AccordionContent,
@@ -321,10 +322,14 @@ export default function MasterData({
           ),
         },
       ]
-      return [...defaultColumns, ...dynamicColumns]
+      return [
+        ...defaultColumns,
+        ...dynamicColumns,
+        createDeletedStatusColumn<MasterRdsEntity>(),
+      ]
     }
 
-    return dynamicColumns
+    return [...dynamicColumns, createDeletedStatusColumn<MasterRdsEntity>()]
   }, [searchProps, currentSetting, isExistCodeInFields, tenantCode])
 
   useEffect(() => {
