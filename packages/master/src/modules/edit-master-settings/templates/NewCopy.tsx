@@ -21,6 +21,7 @@ import { PaginateProps } from '../../../types/pagination'
 import { CommonButton } from '../../../components/buttons'
 import { DataTable } from '../../../components/table/data-table'
 import { DataTableColumnHeader } from '../../../components/table/data-table-column-header'
+import { createDeletedStatusColumn } from '../../../components/table/deleted-status-column'
 import { Button } from '../../../components/ui/button'
 import {
   Card,
@@ -348,10 +349,19 @@ export default function NewCopyMasterSettings() {
           ),
         },
       ]
-      return [selectionColumn, ...defaultColumns, ...dynamicColumns]
+      return [
+        selectionColumn,
+        ...defaultColumns,
+        ...dynamicColumns,
+        createDeletedStatusColumn<MasterRdsEntity>(),
+      ]
     }
 
-    return [selectionColumn, ...dynamicColumns]
+    return [
+      selectionColumn,
+      ...dynamicColumns,
+      createDeletedStatusColumn<MasterRdsEntity>(),
+    ]
   }, [currentSetting, isExistCodeInFields])
 
   const pagination = useMemo(

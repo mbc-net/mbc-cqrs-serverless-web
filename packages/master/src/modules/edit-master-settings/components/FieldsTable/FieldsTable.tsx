@@ -90,7 +90,11 @@ export function SortableRow({
   })
 
   return (
-    <TableRow ref={setNodeRef} style={style}>
+    <TableRow
+      ref={setNodeRef}
+      style={style}
+      className="border-border border-b transition-all duration-200"
+    >
       {updatedChildren}
     </TableRow>
   )
@@ -150,23 +154,21 @@ export default function FieldsTable({
     {
       title: 'コード',
       dataIndex: 'physicalName',
-      headClassName: ' sticky left-[52px] bg-emphasis w-[170px]',
+      headClassName: ' sticky left-[52px] bg-muted w-[170px]',
       className: 'sticky w-[170px] left-[52px]  word-wrap bg-background',
       render: (record: any) => (
-        <div className="w-[150px] truncate text-center">
-          {record.physicalName}
-        </div>
+        <div className="w-[150px] truncate">{record.physicalName}</div>
       ),
     },
     {
       title: '名称',
       dataIndex: 'name',
       headClassName:
-        "sticky w-[170px] left-[222px] bg-emphasis after:content-[''] after:w-[30px] after:block after:absolute after:top-0 after:bottom-0 after:right-0 after:[box-shadow:inset_10px_0_8px_-8px_rgba(5,5,5,0.06)] after:translate-x-[100%]",
+        "sticky w-[170px] left-[222px] bg-muted after:content-[''] after:w-[30px] after:block after:absolute after:top-0 after:bottom-0 after:right-0 after:[box-shadow:inset_10px_0_8px_-8px_rgba(5,5,5,0.06)] after:translate-x-[100%]",
       className:
         "sticky w-[170px] left-[222px]  word-wrap pr-[30px] bg-background after:content-[''] after:w-[30px] after:block after:absolute after:top-0 after:bottom-0 after:right-0 after:[box-shadow:inset_10px_0_8px_-8px_rgba(5,5,5,0.06)] after:translate-x-[100%]",
       render: (record: any) => (
-        <div className="w-[150px] truncate text-center">{record.name}</div>
+        <div className="w-[150px] truncate">{record.name}</div>
       ),
     },
 
@@ -174,16 +176,14 @@ export default function FieldsTable({
       title: '説明',
       dataIndex: 'description',
       render: (record: any) => (
-        <div className="max-w-[150px] truncate text-center">
-          {record.description}
-        </div>
+        <div className="max-w-[150px] truncate">{record.description}</div>
       ),
     },
     {
       title: 'データ型',
       dataIndex: 'dataType',
       render: (record: any) => {
-        return <div className="text-center">{DataType[record?.dataType]}</div>
+        return <div>{DataType[record?.dataType]}</div>
       },
     },
     {
@@ -191,7 +191,7 @@ export default function FieldsTable({
       dataIndex: 'dataFormat',
       render: (record: any) => {
         return (
-          <div className="whitespace-nowrap text-nowrap text-center">
+          <div className="whitespace-nowrap text-nowrap">
             {DataType[record?.dataType] === DataType.auto_number
               ? `${
                   formatOptions.find((el) => {
@@ -209,13 +209,13 @@ export default function FieldsTable({
     },
     {
       title: (
-        <div className="w-full text-center">
+        <div className="w-full text-left">
           <div>Min/Max</div>
           <div>文字数</div>
         </div>
       ),
       render: (record: any) => (
-        <div className="text-center">
+        <div>
           {record?.length ? (
             record.length
           ) : record?.min && record?.max ? (
@@ -235,7 +235,7 @@ export default function FieldsTable({
       title: 'デフォルト値',
       dataIndex: 'defaultValue',
       render: (record: any) => (
-        <div className="max-w-[200px] truncate text-center">
+        <div className="max-w-[200px] truncate">
           {record?.dataType === 'date'
             ? formatDate(record?.defaultValue)
             : record?.dataType === 'boolean'
@@ -265,23 +265,23 @@ export default function FieldsTable({
         collisionDetection={closestCenter}
         onDragEnd={handleDragEnd}
       >
-        <Table className="bg-white">
+        <Table>
           <TableHeader>
-            <TableRow className="bg-emphasis hover:bg-emphasis">
-              <TableHead className="bg-emphasis sticky left-0 w-[52px] whitespace-nowrap text-center font-bold !text-white" />
+            <TableRow className="border-border bg-muted hover:bg-muted border-b font-bold">
+              <TableHead className="bg-muted sticky left-0 w-[52px] whitespace-nowrap text-center font-bold" />
               {columns.map((col, index) => (
                 <TableHead
                   key={index}
                   className={cn(
-                    'whitespace-nowrap font-bold !text-white',
-                    `text-${col.align}`,
+                    'bg-muted whitespace-nowrap font-bold',
+                    col.align === 'center' ? 'text-center' : 'text-left',
                     `${col.headClassName}`
                   )}
                 >
                   {col.title}
                 </TableHead>
               ))}
-              <TableHead className="bg-emphasis sticky right-0 w-[52px] whitespace-nowrap text-center font-bold text-white after:absolute after:bottom-0 after:left-0 after:top-0 after:block after:w-[30px] after:translate-x-[-100%] after:content-[''] after:[box-shadow:inset_-10px_0_8px_-8px_rgba(5,5,5,0.06)]">
+              <TableHead className="bg-muted sticky right-0 w-[52px] whitespace-nowrap text-center font-bold after:absolute after:bottom-0 after:left-0 after:top-0 after:block after:w-[30px] after:translate-x-[-100%] after:content-[''] after:[box-shadow:inset_-10px_0_8px_-8px_rgba(5,5,5,0.06)]">
                 アクション
               </TableHead>
             </TableRow>
