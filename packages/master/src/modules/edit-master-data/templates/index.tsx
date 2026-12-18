@@ -1063,14 +1063,15 @@ export default function EditMasterData() {
                               : value || ''
 
                           return (
-                            <div className="h-[500px]">
-                              <JSONEditorComponent
-                                disabled={readOnly}
-                                key={`${currentSetting.id}_${field.physicalName}_json`}
-                                text={stringValue}
-                                onChangeText={(text) => onChange(text)}
-                              />
-                            </div>
+                            <JSONEditorComponent
+                              resizable
+                              defaultHeight={500}
+                              minHeight={200}
+                              disabled={readOnly}
+                              key={`${currentSetting.id}_${field.physicalName}_json`}
+                              text={stringValue}
+                              onChangeText={(text) => onChange(text)}
+                            />
                           )
                         }}
                       />
