@@ -3,6 +3,12 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.58](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.57...v0.0.58) (2026-12-18)
+
+### Features
+
+- **master:** resize json ([56b5d5b](https://github.com/mbc-net/mbc-cqrs-serverless-web/commit/56b5d5bb7ac75869584ffc604412d4d216702b35))
+
 ## [0.0.57](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.56...v0.0.57) (2026-12-17)
 
 ### Features
