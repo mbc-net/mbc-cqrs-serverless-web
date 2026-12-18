@@ -57,8 +57,8 @@ function ModalContent({
     }
   }, [submitting, open])
   return (
-    <div className="flex w-full flex-col overflow-hidden">
-      <div className="mb-3 mt-5 flex-1">
+    <div className="flex h-full w-full flex-col overflow-hidden">
+      <div className="mb-3 mt-5 min-h-0 flex-1">
         <JSONEditorComponent
           text={value}
           onChangeText={(json) => setValue(json)}
@@ -88,7 +88,7 @@ function ModalContent({
           }
         />
       </div>
-      <div className="flex justify-end gap-2">
+      <div className="flex shrink-0 justify-end gap-2">
         <Button
           disabled={submitting}
           type="button"

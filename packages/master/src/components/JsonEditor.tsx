@@ -34,7 +34,17 @@ const JsonEditor = ({ json, onChange }) => {
     }
   }, [json])
 
-  return <div ref={editorRef} style={{ height: '500px' }} />
+  return (
+    <div
+      ref={editorRef}
+      style={{
+        height: '500px',
+        minHeight: '200px',
+        resize: 'vertical',
+        overflow: 'hidden',
+      }}
+    />
+  )
 }
 
 export default JsonEditor
