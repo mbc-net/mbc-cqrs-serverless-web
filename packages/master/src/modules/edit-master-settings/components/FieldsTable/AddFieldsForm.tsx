@@ -750,10 +750,15 @@ export default function AddFieldsForm({
                           label="デフォルト値"
                         >
                           <FormControl>
-                            <JSONEditorComponent
-                              text={value as string}
-                              onChangeText={(text) => onChange(text)}
-                            />
+                            <div className="w-full">
+                              <JSONEditorComponent
+                                resizable
+                                defaultHeight={300}
+                                minHeight={200}
+                                text={value as string}
+                                onChangeText={(text) => onChange(text)}
+                              />
+                            </div>
                           </FormControl>
                         </CustomFormItem>
                       )}
