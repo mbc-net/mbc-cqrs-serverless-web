@@ -3,6 +3,10 @@
 All notable changes to this project will be documented in this file.
 See [Conventional Commits](https://conventionalcommits.org) for commit guidelines.
 
+## [0.0.59](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.58...v0.0.59) (2026-12-21)
+
+**Note:** Version bump only for package @mbc-cqrs-serverless/survey-web
+
 ## [0.0.58](https://github.com/mbc-net/mbc-cqrs-serverless-web/compare/v0.0.57...v0.0.58) (2026-12-18)
 
 **Note:** Version bump only for package @mbc-cqrs-serverless/survey-web
