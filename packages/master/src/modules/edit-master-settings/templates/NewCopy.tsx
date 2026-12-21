@@ -556,6 +556,11 @@ export default function NewCopyMasterSettings() {
               rowSelection={rowSelection}
               onRowSelectionChange={setRowSelection}
               rowKey="id"
+              rowClassName={(row) =>
+                row.isDeleted
+                  ? 'bg-muted text-muted-foreground hover:bg-muted opacity-70'
+                  : undefined
+              }
             />
           </CardContent>
         </Card>
