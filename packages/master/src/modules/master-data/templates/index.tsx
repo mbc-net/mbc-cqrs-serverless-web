@@ -599,6 +599,11 @@ export default function MasterData({
                     sorting={sorting}
                     onSortingChange={handleSortChange}
                     rowKey="id"
+                    rowClassName={(row) =>
+                      row.isDeleted
+                        ? 'bg-muted text-muted-foreground hover:bg-muted opacity-70'
+                        : undefined
+                    }
                   />
                 </div>
               </>

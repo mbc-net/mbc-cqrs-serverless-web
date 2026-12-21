@@ -59,17 +59,14 @@ describe('createDeletedStatusColumn', () => {
     expect(screen.getByText('削除済み')).toBeTruthy()
   })
 
-  it('renders check icon with aria-label "削除済み" when isDeleted is true', () => {
+  it('renders "削除済" when isDeleted is true', () => {
     render(<TestTable data={[{ isDeleted: true }]} />)
-    const icon = screen.getByLabelText('削除済み')
-    expect(icon).toBeTruthy()
-    expect(icon.tagName.toLowerCase()).toBe('svg')
+    expect(screen.getByText('削除済')).toBeTruthy()
   })
 
-  it('renders X icon with aria-label "未削除" when isDeleted is false', () => {
+  it('renders empty text when isDeleted is false', () => {
     render(<TestTable data={[{ isDeleted: false }]} />)
-    const icon = screen.getByLabelText('未削除')
-    expect(icon).toBeTruthy()
-    expect(icon.tagName.toLowerCase()).toBe('svg')
+    const cell = screen.getByRole('cell')
+    expect(cell.textContent).toBe('')
   })
 })

@@ -54,6 +54,7 @@ interface DataTableProps<TData, TValue> {
   rowKey: keyof TData | ((row: TData) => string)
   rowSelection?: RowSelectionState
   onRowSelectionChange?: (state: RowSelectionState) => void
+  rowClassName?: string | ((row: TData) => string | undefined)
 }
 
 interface DataTablePaginationProps<TData> {
@@ -197,6 +198,7 @@ export function DataTable<TData, TValue>({
   rowKey,
   rowSelection,
   onRowSelectionChange,
+  rowClassName,
 }: DataTableProps<TData, TValue>) {
   const getRowKey = (row: TData) => {
     if (typeof rowKey === 'function') {
@@ -271,7 +273,10 @@ export function DataTable<TData, TValue>({
                   className={cn(
                     'border-border border-b transition-all duration-200',
                     'data-[state=selected]:bg-accent/70 data-[state=selected]:font-normal',
-                    { 'cursor-pointer': onClickRow }
+                    { 'cursor-pointer': onClickRow },
+                    typeof rowClassName === 'function'
+                      ? rowClassName(row.original)
+                      : rowClassName
                   )}
                 >
                   {row.getVisibleCells().map((cell) => (
